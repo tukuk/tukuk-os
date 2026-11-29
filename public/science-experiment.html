@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alat Eksperimen Sains Interaktif — Tukuk-OS</title>
+<meta name="description" content="Makmal simulasi sains dalam talian percuma Tukuk-OS: fizik bandul, graviti orbit, dan tindak balas kimia lengkap dengan formula & animasi.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="theme-color" content="#4c8dff">
+<link rel="stylesheet" href="/static-pages.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<style>
+  :root {
+    --card-bg: var(--panel, #171a21);
+    --border-col: var(--line, #262b36);
+    --accent-col: var(--accent, #4c8dff);
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+  .lab-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-col);
+    border-radius: 16px;
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tab-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-col);
+    color: var(--text, #e6e9ef);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--accent-col);
+    color: #fff;
+    border-color: var(--accent-col);
+  }
+  .sim-panel { display: none; }
+  .sim-panel.active { display: block; }
+  .canvas-box {
+    background: #090b10;
+    border: 1px solid var(--border-col);
+    border-radius: 12px;
+    margin: 16px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  canvas { display: block; max-width: 100%; }
+  .ctrl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .ctrl-group label { display: block; font-size: 0.9rem; margin-bottom: 6px; color: var(--muted, #9aa3b2); }
+  .ctrl-group input[type="range"] { width: 100%; accent-color: var(--accent-col); }
+  .ctrl-group select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-col);
+    color: var(--text, #e6e9ef);
+  }
+  .metrics-badge {
+    background: rgba(76,141,255,0.1);
+    border-left: 4px solid var(--accent-col);
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.95rem;
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+  .btn-run {
+    background: var(--accent-col);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-run:hover { filter: brightness(1.15); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>🔬 Alat Eksperimen Sains Maya</h1>
+  <p class="updated">Simulasi fizik, kimia & mekanik cecair interaktif &middot; Tukuk-OS</p>
+  <nav>
+    <a href="/">Laman Utama</a>
+    <a href="/nasa">NASA</a>
+    <a href="/science-experiment.html" class="active">Eksperimen Sains</a>
+    <a href="/literary-insight.html">Wawasan Sastera</a>
+    <a href="/hypothesis-generator.html">Jana Hipotesis</a>
+    <a href="/blog">Blog</a>
+    <a href="/about">Perihal</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="lab-card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('pendulum')">⏱️ Bandul Fizik (Harmonik)</button>
+      <button class="tab-btn" onclick="switchTab('chemistry')">⚗️ Reaksi Kimia & pH</button>
+      <button class="tab-btn" onclick="switchTab('gravity')">🌌 Medan Graviti & Jisim</button>
+    </div>
+
+    <!-- PENDULUM -->
+    <div id="panel-pendulum" class="sim-panel active">
+      <h3>Simulasi Hayunan Bandul Ringkas</h3>
+      <p>Kaji bagaimana panjang tali ($L$) dan pecutan graviti ($g$) mempengaruhi tempoh masa ($T$) hayunan sempurna.</p>
+      <div class="canvas-box">
+        <canvas id="pendulumCanvas" width="400" height="260"></canvas>
+      </div>
+      <div class="ctrl-grid">
+        <div class="ctrl-group">
+          <label>Panjang Tali: <b id="lbl-len">1.5</b> m</label>
+          <input type="range" id="rng-len" min="0.5" max="3.0" step="0.1" value="1.5">
+        </div>
+        <div class="ctrl-group">
+          <label>Lokasi Graviti ($g$):</label>
+          <select id="sel-grav">
+            <option value="9.81">Bumi (9.81 m/s²)</option>
+            <option value="1.62">Bulan (1.62 m/s²)</option>
+            <option value="3.71">Marikh (3.71 m/s²)</option>
+            <option value="24.79">Musytari (24.79 m/s²)</option>
+          </select>
+        </div>
+      </div>
+      <div class="metrics-badge" id="metric-pendulum">
+        Formula: T = 2π√(L/g)<br>
+        Tempoh Hayunan: <b>2.46 saat</b> | Frekuensi: <b>0.41 Hz</b>
+      </div>
+    </div>
+
+    <!-- CHEMISTRY -->
+    <div id="panel-chemistry" class="sim-panel">
+      <h3>Makmal Titratan & Reaksi Asid-Bes</h3>
+      <p>Campurkan larutan kimia untuk melihat perubahan suhu eksotermik/endotermik, pembentukan garam dan perubahan nilai pH.</p>
+      <div class="ctrl-grid">
+        <div class="ctrl-group">
+          <label>Bahan A (Asid):</label>
+          <select id="chem-a">
+            <option value="hcl">Asid Hidroklorik (HCl) - Kuat</option>
+            <option value="ch3cooh">Asid Asetik (CH₃COOH) - Lemah</option>
+            <option value="h2so4">Asid Sulfurik (H₂SO₄) - Kuat</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label>Bahan B (Bes):</label>
+          <select id="chem-b">
+            <option value="naoh">Natrium Hidroksida (NaOH) - Kuat</option>
+            <option value="nh3">Amonia (NH₃) - Lemah</option>
+            <option value="koh">Kalium Hidroksida (KOH) - Kuat</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-run" onclick="mixChemicals()">Campurkan Reaktif Sekarang</button>
+      <div class="metrics-badge" id="chem-result" style="display:none;"></div>
+    </div>
+
+    <!-- GRAVITY -->
+    <div id="panel-gravity" class="sim-panel">
+      <h3>Kalkulator Hukum Graviti Sejagat Newton</h3>
+      <p>Kira daya tarikan saling ($F$) antara dua objek angkasa mengikut Hukum Newton: $F = G \frac{m_1 m_2}{r^2}$.</p>
+      <div class="ctrl-grid">
+        <div class="ctrl-group">
+          <label>Jisim Objek 1 (x 10²⁴ kg): <b id="lbl-m1">5.97</b> (Bumi)</label>
+          <input type="range" id="rng-m1" min="0.1" max="20" step="0.1" value="5.97">
+        </div>
+        <div class="ctrl-group">
+          <label>Jisim Objek 2 (x 10²² kg): <b id="lbl-m2">7.35</b> (Bulan)</label>
+          <input type="range" id="rng-m2" min="0.1" max="15" step="0.1" value="7.35">
+        </div>
+        <div class="ctrl-group">
+          <label>Jarak Jarak ($r$) (x 10⁵ km): <b id="lbl-dist">3.84</b></label>
+          <input type="range" id="rng-dist" min="1" max="10" step="0.1" value="3.84">
+        </div>
+      </div>
+      <div class="metrics-badge" id="metric-gravity"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  Tukuk-OS &middot; Eksperimen & Pembelajaran Sains Terbuka
+</footer>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.sim-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + id).classList.add('active');
+}
+
+// Pendulum Animation
+const canvas = document.getElementById('pendulumCanvas');
+const ctx = canvas.getContext('2d');
+let angle = Math.PI / 4;
+let aVel = 0.0;
+let aAcc = 0.0;
+
+function updatePendulum() {
+  const len = parseFloat(document.getElementById('rng-len').value);
+  const g = parseFloat(document.getElementById('sel-grav').value);
+  document.getElementById('lbl-len').textContent = len.toFixed(1);
+  
+  const T = 2 * Math.PI * Math.sqrt(len / g);
+  const f = 1 / T;
+  document.getElementById('metric-pendulum').innerHTML = 
+    `Formula: <b>T = 2π√(L/g)</b><br>` +
+    `Tempoh Satu Kitaran (T): <b>${T.toFixed(2)} saat</b> | Frekuensi: <b>${f.toFixed(2)} Hz</b>`;
+
+  aAcc = (-1 * (g * 1.5) / (len * 100)) * Math.sin(angle);
+  aVel += aAcc;
+  aVel *= 0.995; // damping
+  angle += aVel;
+
+  // Render
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const originX = canvas.width / 2;
+  const originY = 30;
+  const bobX = originX + Math.sin(angle) * (len * 60);
+  const bobY = originY + Math.cos(angle) * (len * 60);
+
+  ctx.strokeStyle = '#4c8dff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(originX, originY);
+  ctx.lineTo(bobX, bobY);
+  ctx.stroke();
+
+  ctx.fillStyle = '#2dd4a8';
+  ctx.beginPath();
+  ctx.arc(bobX, bobY, 14, 0, Math.PI * 2);
+  ctx.fill();
+
+  requestAnimationFrame(updatePendulum);
+}
+updatePendulum();
+
+// Chemistry Logic
+function mixChemicals() {
+  const a = document.getElementById('chem-a').value;
+  const b = document.getElementById('chem-b').value;
+  const res = document.getElementById('chem-result');
+  res.style.display = 'block';
+
+  let eqn = '', info = '', temp = '', ph = '';
+  if (a === 'hcl' && b === 'naoh') {
+    eqn = 'HCl + NaOH → NaCl + H₂O';
+    info = 'Peneutralan asid kuat & bes kuat menghasilkan garam natrium klorida dan air tulen.';
+    temp = '+8.5°C (Reaksi Eksotermik Ketara)';
+    ph = 'pH 7.0 (Neutral)';
+  } else if (a === 'h2so4' && b === 'naoh') {
+    eqn = 'H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O';
+    info = 'Tindak balas dwi-bes menghasilkan natrium sulfat dengan haba pembebasan tinggi.';
+    temp = '+14.2°C (Eksotermik Kuat)';
+    ph = 'pH 7.0';
+  } else if (a === 'ch3cooh' && b === 'naoh') {
+    eqn = 'CH₃COOH + NaOH → CH₃COONa + H₂O';
+    info = 'Menghasilkan garam natrium asetat berasid lemah. Larutan menjadi sedikit alkali.';
+    temp = '+4.1°C (Eksotermik Sederhana)';
+    ph = 'pH 8.8 (Sedikit Beralkali)';
+  } else {
+    eqn = 'Campuran Reaktif Aktif';
+    info = 'Keseimbangan ionik asid-bes berlaku dengan penghasilan haba dan pembentukan ikatan kovalen baharu.';
+    temp = '+5.0°C (Eksotermik)';
+    ph = 'pH Berubah Mengikut Kepekatan';
+  }
+
+  res.innerHTML = `
+    <b>Persamaan Kimia:</b> <code>${eqn}</code><br>
+    <b>Perubahan Suhu:</b> <span style="color:#ff6b6b;">${temp}</span><br>
+    <b>Tahap pH Akhir:</b> <span style="color:#2dd4a8;">${ph}</span><br>
+    <b>Penerangan:</b> ${info}
+  `;
+}
+
+// Gravity Logic
+function updateGravity() {
+  const m1 = parseFloat(document.getElementById('rng-m1').value);
+  const m2 = parseFloat(document.getElementById('rng-m2').value);
+  const dist = parseFloat(document.getElementById('rng-dist').value);
+
+  document.getElementById('lbl-m1').textContent = m1.toFixed(1);
+  document.getElementById('lbl-m2').textContent = m2.toFixed(1);
+  document.getElementById('lbl-dist').textContent = dist.toFixed(1);
+
+  // F = G * (m1*10^24) * (m2*10^22) / (dist*10^8)^2
+  const G = 6.67430e-11;
+  const M1 = m1 * 1e24;
+  const M2 = m2 * 1e22;
+  const R = dist * 1e8; // meters
+  const F = G * (M1 * M2) / (R * R);
+
+  document.getElementById('metric-gravity').innerHTML = 
+    `Objek 1: <b>${m1} × 10²⁴ kg</b> | Objek 2: <b>${m2} × 10²² kg</b> | Jarak: <b>${dist} × 10⁵ km</b><br>` +
+    `Daya Tarikan Graviti ($F$): <b style="color:#4c8dff; font-size:1.15rem;">${F.toExponential(4)} Newton</b><br>` +
+    `<small>Sebagai perbandingan: Daya graviti Bumi-Bulan sebenar adalah sekitar 1.98 × 10²⁰ N.</small>`;
+}
+document.getElementById('rng-m1').addEventListener('input', updateGravity);
+document.getElementById('rng-m2').addEventListener('input', updateGravity);
+document.getElementById('rng-dist').addEventListener('input', updateGravity);
+updateGravity();
+</script>
+</body>
+</html>

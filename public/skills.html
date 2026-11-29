@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Di Sebalik Tabir Tukuk-OS: Statistik Kod, Seni Bina &amp; Kemahiran Kejuruteraan &mdash; Tukuk-OS</title>
+<meta name="description" content="Ketahui rahsia di sebalik pembinaan Tukuk-OS: pecahan hampir 100,000 baris kod, 720 modul backend, teknologi Node.js, Meilisearch, Cloudflare CDN, dan kemahiran penuh yang diperlukan.">
+<link rel="canonical" href="https://tukuk.org/skills.html">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="theme-color" content="#4c8dff">
+<link rel="stylesheet" href="/static-pages.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<script src="/adsense-loader.js" defer></script>
+<style>
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px; }
+  .hero-panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 32px 28px; margin: 24px 0;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+  }
+  .highlight-badge {
+    display: inline-flex; align-items: center; gap: 8px; background: rgba(76,141,255,0.12);
+    color: var(--accent); border: 1px solid rgba(76,141,255,0.3); border-radius: 999px;
+    padding: 5px 16px; font-size: 0.84rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 14px;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin: 24px 0;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px; text-align: center;
+  }
+  .stat-card .num {
+    font-size: 2.2rem; font-weight: 900; color: var(--accent);
+    font-family: ui-monospace, monospace; line-height: 1.1; margin-bottom: 6px;
+  }
+  .stat-card .desc { font-size: 0.85rem; text-transform: uppercase; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+
+  .stack-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px; margin: 20px 0;
+  }
+  .stack-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 22px; transition: transform 0.2s, border-color 0.2s;
+  }
+  .stack-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .stack-card h3 { margin: 0 0 10px; font-size: 1.15rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .stack-card p { margin: 0 0 14px; font-size: 0.92rem; color: var(--muted); line-height: 1.6; }
+  .tag-pill {
+    display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 0.78rem;
+    font-weight: 700; background: rgba(255,255,255,0.06); border: 1px solid var(--line);
+    color: var(--text); margin-right: 6px; margin-bottom: 6px;
+  }
+
+  .timeline-box {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 24px; margin-top: 28px;
+  }
+  .timeline-item {
+    border-left: 2px solid var(--accent); padding-left: 18px; margin-bottom: 20px; position: relative;
+  }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -6px; top: 0; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .timeline-item h4 { margin: 0 0 4px; font-size: 1rem; color: var(--text); }
+  .timeline-item p { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="highlight-badge">Transparansi Kod Sumber &amp; Kejuruteraan Terbuka</div>
+  <h1>Di Sebalik Tabir Tukuk-OS</h1>
+  <p class="updated">Berapa banyak kod, modul, dan kemahiran yang membina portal internet bebas akaun ini &middot; tukuk.org</p>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/skills.html" class="active">Kemahiran &amp; Kod</a>
+    <a href="/coding.html">Akademi Kod</a>
+    <a href="/radar.html">Radar</a>
+    <a href="/nasa">NASA</a>
+    <a href="/science-experiment.html">Eksperimen</a>
+    <a href="/blog">Blog</a>
+    <a href="/about">About</a>
+    <span class="theme-tools">
+      <button type="button" id="theme-toggle" class="tk-btn" aria-label="Colour theme">◐</button>
+      <span class="tk-accents" role="group" aria-label="Accent colour">
+        <button type="button" data-accent-set="blue" class="tk-dot" aria-label="Blue"></button>
+        <button type="button" data-accent-set="green" class="tk-dot" aria-label="Green"></button>
+        <button type="button" data-accent-set="violet" class="tk-dot" aria-label="Violet"></button>
+        <button type="button" data-accent-set="amber" class="tk-dot" aria-label="Amber"></button>
+        <button type="button" data-accent-set="rose" class="tk-dot" aria-label="Rose"></button>
+      </span>
+    </span>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="hero-panel">
+    <h2>📊 Statistik Kod Sebenar Sistem Tukuk-OS</h2>
+    <p>Tukuk-OS bukan sekadar laman web ringkas, tetapi satu <strong>ekosistem perisian web yang amat besar</strong> yang dibina dengan teliti untuk berjalan pantas pada pelayan berkapasiti minimum. Berikut ialah pecahan nombor sebenar dari repositori kod:</p>
+
+    <!-- METRICS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="num">99,938+</div>
+        <div class="desc">Baris Kod &amp; Kandungan</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">720</div>
+        <div class="desc">Modul Backend (Node.js)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">194+</div>
+        <div class="desc">Artikel Pengetahuan Penuh</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">100%</div>
+        <div class="desc">Bebas Akaun &amp; Privasi</div>
+      </div>
+    </div>
+
+    <!-- STACK & SKILLS -->
+    <h3 style="margin-top: 36px;">🛠️ Kemahiran (Skills) &amp; Lapisan Teknologi Yang Digunakan</h3>
+    <p style="color:var(--muted); font-size:0.95rem;">Untuk menghasilkan sistem yang berskala seperti ini pada satu pelayan tunggal, pelbagai disiplin kejuruteraan perisian disepadukan:</p>
+
+    <div class="stack-grid">
+      <div class="stack-card">
+        <h3>⚡ 1. Asynchronous Node.js &amp; Express</h3>
+        <p>Pengurusan I/O tanpa sekatan, pemprosesan strim memori jimat (Streams), pengagihan data masa-nyata melalui WebSocket dan SSE.</p>
+        <span class="tag-pill">Node.js</span><span class="tag-pill">Express</span><span class="tag-pill">libuv</span><span class="tag-pill">Event-Driven</span>
+      </div>
+
+      <div class="stack-card">
+        <h3>🔍 2. Enjin Carian &amp; Pengindeksan (Meilisearch)</h3>
+        <p>Pangkalan data carian vektor dan inverted-index khusus untuk toleransi ejaan Melayu/Inggeris, pembiasan sinonim, dan masa carian bawah 15ms.</p>
+        <span class="tag-pill">Meilisearch</span><span class="tag-pill">Inverted Index</span><span class="tag-pill">BM25</span><span class="tag-pill">NLP</span>
+      </div>
+
+      <div class="stack-card">
+        <h3>📡 3. Telemetri Geografikal &amp; Radar Masa-Nyata</h3>
+        <p>Penyepaduan suapan data satelit NASA, isyarat penerbangan OpenSky Network, telemetri perkapalan marin AIS, dan penderiaan cuaca Open-Meteo.</p>
+        <span class="tag-pill">Leaflet.js</span><span class="tag-pill">GeoJSON</span><span class="tag-pill">Satelit NASA</span><span class="tag-pill">AIS Marin</span>
+      </div>
+
+      <div class="stack-card">
+        <h3>🛡️ 4. Infrastruktur Edge &amp; DevOps Cloudflare</h3>
+        <p>Perlindungan serangan siber DDoS, penapis bot pintar, keselamatan HTTPS/HSTS tanpa kompromi, dan Cloudflare Workers untuk proksi API.</p>
+        <span class="tag-pill">Cloudflare CDN</span><span class="tag-pill">DNS Anycast</span><span class="tag-pill">Edge Workers</span><span class="tag-pill">DDoS Guard</span>
+      </div>
+
+      <div class="stack-card">
+        <h3>🎨 5. Reka Bentuk Web Vanilla &amp; Aksesibiliti (PWA)</h3>
+        <p>Tiada rangka kerja (framework) frontend yang berat. Dibina dengan HTML5, CSS Variables, dan JavaScript tulen untuk kelajuan muat turun 100/100 pada telefon mudah alih.</p>
+        <span class="tag-pill">PWA</span><span class="tag-pill">Service Worker</span><span class="tag-pill">Theme API</span><span class="tag-pill">Web Speech</span>
+      </div>
+
+      <div class="stack-card">
+        <h3>💾 6. Automasi Sandaran Cloud &amp; Keselamatan</h3>
+        <p>Integrasi Google Cloud Service Account (`gdrive-bot`) yang memampatkan dan memuat naik arkib automatik setiap hari dengan kawalan had storan 15GB.</p>
+        <span class="tag-pill">GCloud API</span><span class="tag-pill">Cron Jobs</span><span class="tag-pill">Auto-Retention</span><span class="tag-pill">Linux Bash</span>
+      </div>
+    </div>
+
+    <!-- BAGAIMANA TUKUK DIBINA -->
+    <div class="timeline-box">
+      <h3 style="margin:0 0 16px; color:var(--text);">💡 Bagaimana Semua Ini Bekerja Bersama?</h3>
+      
+      <div class="timeline-item">
+        <h4>Langkah 1: Permintaan Masuk Melalui Cloudflare Edge</h4>
+        <p>Apabila pelawat menaip <code>tukuk.org</code>, Cloudflare menyaring ancaman keselamatan dan menyalurkan trafik melalui pelayan tepi paling hampir.</p>
+      </div>
+
+      <div class="timeline-item">
+        <h4>Langkah 2: Node.js Memproses Tanpa Sekatan (Non-Blocking)</h4>
+        <p>Express menyajikan halaman statik dalam masa kurang 2ms, manakala permintaan carian atau API angkasa diselaraskan secara tak segerak.</p>
+      </div>
+
+      <div class="timeline-item">
+        <h4>Langkah 3: Pelayan Kekal Bersih &amp; Terjaga</h4>
+        <p>Sistem sandaran Google Drive mengarkib data setiap malam, manakala proses auto-update memastikan kod sentiasa selari dengan GitHub terkini.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  Tukuk-OS &middot; <a href="/">Search</a> &middot; <a href="/coding.html">Akademi Kod</a> &middot; <a href="/about">About</a> &middot; Kejuruteraan Mandiri
+</footer>
+<script src="/read-aloud.js" defer></script>
+</body>
+</html>

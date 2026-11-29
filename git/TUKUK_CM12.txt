@@ -1,0 +1,22 @@
+docs(deploy): the fallback ran for real, and what it costs
+
+Both transports of ship-to-box.sh have now executed against production. 4c86a37
+went over GitHub (32 s end to end, `From github.com:fevian448/tukuk-os-v2`). Then
+root's ssh config was moved aside on purpose and dcad3d6 shipped through the bundle:
+the probe refused with `Permission denied (publickey)`, the WARNING named origin as
+still being the GitHub URL, 39,933,411 bytes went over scp and matched at the far
+end, `git bundle verify` ran inside /opt/tukuk-os, the unit logged
+`From /home/tukuk/handover/code/tukuk-os-v2-main.bundle` and fast-forwarded
+4c86a37ee..dcad3d648, /health's record and https://tukuk.org/health both agreed, and
+the last line was `origin put back at git@github.com:fevian448/tukuk-os-v2.git`.
+Confirmed by hand afterwards: `git remote -v` shows origin=GitHub plus the handover
+bundle, `git ls-remote origin HEAD` answers dcad3d648, and /root/.ssh/config is back
+in place (nothing was left half-rehearsed).
+
+The rehearsal produced one number worth keeping: the bundle fetch cost 495.9 MB peak
+RSS and 10.7 s CPU on the box, against 32.7 MB and 2.2 s for GitHub's incremental of
+the same two commits — a full-history bundle has to be repacked, while GitHub sends
+what is missing. Wall time was 7 s either way, so the bundle is not slower for the
+person waiting; it is slower for a small box doing it while serving traffic. That is
+the honest reason GitHub is the default transport, not just the tidier one. Recorded
+in the script header and README §5, both prose-only — no behaviour changed here.

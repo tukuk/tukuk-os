@@ -1,0 +1,54 @@
+repo: ignore session scratch before it can stall the nightly merge
+
+`.gitignore` grew four things, all of them measured, and one file moved:
+
+  • `.artifacts/*` with five negations. `git status --porcelain -uall` was 201 lines
+    long before this — 130+ probe/bench/CDP/screenshot files from debugging live
+    production — and it is now 5, of which three are this commit's own files. That is
+    the practical reason; the load-bearing one is that /opt/tukuk-os updates itself with
+    `git merge --ff-only` and refuses to create a path that already sits there untracked.
+    Measured in a scratch repo (/tmp, two clones off one seed): the merge with an
+    untracked file in the way is rc=1, "The following untracked working tree files would
+    be overwritten by merge … Aborting", HEAD unchanged and the box copy still on disk;
+    the SAME refs merge clean (rc=0, Fast-forward) once that file is removed. So the
+    nightly timer does not merely fail, it fails every night afterwards, each run exiting
+    0 — the shape scripts/auto-update.sh reports as "working tree changed/diverged".
+  • `etc-netplan-reference/` — the box's actual untracked set today, three netplan/NM yaml
+    files (`git status --porcelain --untracked-files=all` on the box, as root, 29 Oct
+    2026: those three and nothing else). Ignoring them here makes them unstageable here.
+  • `Map-Ai---Version-1/` and `tps-demo/`, joining the existing `bolt.diy/` rule. Same
+    shape as that one: a working copy with its own origin (git@github.com:fevian448/…,
+    and station-break upstream godotengine/tps-demo) that a `git add .` would absorb as a
+    160000 gitlink pointing at a commit that exists on this laptop only.
+  • `/build/`, root-anchored. Written unanchored as `build/` it also matched
+    public/build/, and `git ls-files -i -c --exclude-standard` then reported the shipped
+    PWA icons icon-192.png and icon-512.png as ignored — that is how a delivered asset
+    directory quietly stops being part of the repo. Re-verified after anchoring: the rule
+    matches build/linux/… and does not match public/build/icon-192.png.
+
+tmp-survey.sh moved to .artifacts/tmp-survey.sh. It ran `echo 1 | sudo -S`, i.e. a literal
+sudo password in a shell script at the repo root, untracked and referenced by nothing; the
+new ignore keeps it out of an accidental commit and `git grep` proves no tracked file
+carries that pattern.
+
+What was NOT changed, on purpose: `.artifacts/aliyun_probe.py`, `geo-fix-redirects.js`,
+`geo-migrate.js`, `sitemap-migrate.js` and `d0a2208f-…/deploy_iso_guide.artifact.md` stay
+tracked — deploy/GCP-FREE-TIER.md cites aliyun_probe.py by path. The box's `.artifacts/`
+holds exactly those five and no others, so the negations cannot collide with anything
+already on the server; the same holds for test/repo-ignore-hygiene.test.js, which does not
+exist there. `.wrangler/state/**.sqlite` remain tracked-but-ignored, grandfathered rather
+than fixed: `git rm --cached` on them would make the next merge DELETE local miniflare
+state on the box, which is the same hazard pointed the other way.
+
+test/repo-ignore-hygiene.test.js (10 tests) is what this rule is worth written down: it
+runs git's own `check-ignore` rather than re-implementing pattern matching, pins the five
+tracked scratch files, pins the box's measured untracked paths as unstageable, asserts that
+NO file in test/, scripts/ or deploy/ hits an exclude rule (`--no-index`, so a brand-new
+test file is judged, which `ls-files -i -c` cannot see), and asserts the .gitignore comment
+still names the merge it protects. The third mistake in that list is this session's own: a
+line meant as a comment, typed without its `#`, became a pattern and ignored the very test
+file that was about to detect it — caught only because the source-directory check was
+written afterwards and run.
+
+19/19 with the three new purge tests in test/legacy-deploy-edge.test.js; `npm run lint`
+exit 0 (821 files scope, 786 files syntax). Full suite runs on the server after the ship.

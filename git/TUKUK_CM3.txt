@@ -1,0 +1,13 @@
+themes: hand focus back to the 🎨 button when nothing else held it
+
+The playtest against tukuk.org/cari (raw CDP, .artifacts/theme-modal-playtest.js) opened
+the dialog with a programmatic click and then pressed Escape: the dialog closed, scroll
+unlocked, and focus went to `<body>` — id "" — because `tLastFocus` had captured
+`document.activeElement` at open time, which for a click that never focused the button is
+the body element. Restoring focus "to nowhere" is not a cosmetic lapse in a dialog that
+otherwise traps Tab inside itself: a keyboard user is dropped back into the page with no
+idea where the caret landed.
+
+openThemeModal now falls back to the dialog's own opener when the captured element is
+null or the body, so close always returns focus to a real control. Measured through the
+same harness: Escape after a programmatic open now reports focus `theme-customizer-btn`.

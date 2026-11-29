@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akademi Kejuruteraan Backend &amp; Node.js: Seni Bina Pelayan Berprestasi Tinggi &mdash; Tukuk-OS</title>
+<meta name="description" content="Koleksi ilmu kejuruteraan sistem backend, seni bina Asynchronous JavaScript, libuv Event Loop, Worker Threads, Redis Caching, dan strategi mengendalikan jutaan trafik pada pelayan kecil (VPS 1GB RAM).">
+<link rel="canonical" href="https://tukuk.org/coding.html">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="theme-color" content="#4c8dff">
+<link rel="stylesheet" href="/static-pages.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<script src="/adsense-loader.js" defer></script>
+<style>
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px; }
+  .badge-tag {
+    display: inline-flex; align-items: center; gap: 8px; background: rgba(76,141,255,0.12);
+    color: var(--accent); border: 1px solid rgba(76,141,255,0.3); border-radius: 999px;
+    padding: 5px 16px; font-size: 0.84rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 14px;
+  }
+  .module-card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 32px 28px; margin: 24px 0;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+  }
+  .section-title {
+    font-size: 1.45rem; font-weight: 800; color: var(--text); margin: 34px 0 14px;
+    display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+  .grid-lessons {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 18px; margin: 18px 0;
+  }
+  .lesson-box {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 22px; transition: transform 0.2s, border-color 0.2s;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lesson-box:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .lesson-box h3 { margin: 0 0 10px; font-size: 1.15rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .lesson-box p { margin: 0 0 12px; font-size: 0.92rem; color: var(--muted); line-height: 1.6; }
+  
+  pre.code-view {
+    background: #090c15; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; overflow-x: auto; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.86rem; color: #e6e9ef; line-height: 1.5; margin: 10px 0 0;
+  }
+  .kw { color: #ff7b72; font-weight: bold; }
+  .fn { color: #d2a8ff; }
+  .str { color: #a5d6ff; }
+  .cmt { color: #8b949e; font-style: italic; }
+  .typ { color: #79c0ff; }
+
+  .tip-box {
+    background: rgba(45, 212, 168, 0.08); border-left: 4px solid #2dd4a8;
+    border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 20px 0;
+  }
+  .tip-box h4 { margin: 0 0 6px; font-size: 0.95rem; color: #2dd4a8; }
+  .tip-box p { margin: 0; font-size: 0.92rem; color: var(--text); line-height: 1.55; }
+
+  .sandbox-panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 24px; margin-top: 30px;
+  }
+  .btn-sim {
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    padding: 12px 22px; font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    box-shadow: 0 4px 14px var(--accent-glow); transition: 0.2s; margin-right: 10px;
+    margin-bottom: 8px;
+  }
+  .btn-sim:hover { filter: brightness(1.15); }
+  .console-screen {
+    background: #090c14; border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; margin-top: 14px; font-family: ui-monospace, monospace;
+    font-size: 0.88rem; color: #7ce898; min-height: 80px; max-height: 280px;
+    overflow-y: auto; white-space: pre-wrap; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="badge-tag">&ldquo;Server Kecil, Cita-cita Besar&rdquo; &bull; Sistem Berprestasi Tinggi</div>
+  <h1>Akademi Kejuruteraan Backend &amp; Node.js</h1>
+  <p class="updated">Kuasai Asynchronous JavaScript, libuv Event Loop, Worker Threads, Caching &amp; Senibina Tanpa Sekatan &middot; tukuk.org</p>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/coding.html" class="active">Akademi Kod</a>
+    <a href="/radar.html">Radar</a>
+    <a href="/nasa">NASA</a>
+    <a href="/science-experiment.html">Eksperimen</a>
+    <a href="/docs">Docs</a>
+    <a href="/blog">Blog</a>
+    <a href="/about">About</a>
+    <span class="theme-tools">
+      <button type="button" id="theme-toggle" class="tk-btn" aria-label="Colour theme">◐</button>
+      <span class="tk-accents" role="group" aria-label="Accent colour">
+        <button type="button" data-accent-set="blue" class="tk-dot" aria-label="Blue"></button>
+        <button type="button" data-accent-set="green" class="tk-dot" aria-label="Green"></button>
+        <button type="button" data-accent-set="violet" class="tk-dot" aria-label="Violet"></button>
+        <button type="button" data-accent-set="amber" class="tk-dot" aria-label="Amber"></button>
+        <button type="button" data-accent-set="rose" class="tk-dot" aria-label="Rose"></button>
+      </span>
+    </span>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="module-card">
+    <h2>🚀 Falsafah Kejuruteraan: Menguasai Had Sumber</h2>
+    <p>Pelayan bersaiz bajet (1 teras CPU, 1GB RAM) bukan alasan untuk aplikasi menjadi perlahan. Sejarah membuktikan pelayan terawal internet menampung jutaan permintaan menggunakan perisian cekap. Dalam modul ini, anda akan mendalami teknik sebenar yang digunakan dalam seni bina Tukuk-OS untuk memacu enjin carian, penjejak penerbangan masa-nyata, dan analisis data saintifik.</p>
+
+    <!-- BAHAGIAN 1 -->
+    <div class="section-title">⚡ Modul 1: Asynchronous Engine &amp; libuv Event Loop</div>
+    <div class="grid-lessons">
+      <div class="lesson-box">
+        <h3>1.1 Fasa Kitaran Event Loop</h3>
+        <p>Enjin V8 dan libuv mengendalikan I/O melalui 6 fasa ketat: <em>Timers &rarr; Pending Callbacks &rarr; Idle/Prepare &rarr; Poll &rarr; Check &rarr; Close Callbacks</em>. Memahami urutan ini menghalang pepijat perlumbaan tak segerak (race conditions).</p>
+        <pre class="code-view"><span class="cmt">// process.nextTick mendahului segala-galanya</span>
+process.<span class="fn">nextTick</span>(() => console.<span class="fn">log</span>(<span class="str">'1. NextTick (Paling Segera)'</span>));
+Promise.<span class="fn">resolve</span>().then(() => console.<span class="fn">log</span>(<span class="str">'2. Microtask Promise'</span>));
+setImmediate(() => console.<span class="fn">log</span>(<span class="str">'3. Check Phase (setImmediate)'</span>));</pre>
+      </div>
+
+      <div class="lesson-box">
+        <h3>1.2 Elakkan Menyekat Thread Utama (Don't Block)</h3>
+        <p>JavaScript bersifat single-threaded. Operasi kriptografi rumit (seperti <code>bcrypt</code> besar) atau regex kompleks (ReDoS) boleh membekukan seluruh pelayan jika tidak dilepaskan kepada thread pool latar belakang.</p>
+        <pre class="code-view"><span class="cmt">// Salah: crypto.pbkdf2Sync (Menyekat)</span>
+<span class="cmt">// Betul: Lepaskan kepada libuv worker pool</span>
+crypto.<span class="fn">pbkdf2</span>(pass, salt, <span class="kw">100000</span>, <span class="kw">64</span>, <span class="str">'sha512'</span>, (err, key) => {
+  <span class="cmt">/* Selamat: Event loop kekal responsif */</span>
+});</pre>
+      </div>
+    </div>
+
+    <!-- BAHAGIAN 2 -->
+    <div class="section-title">🛡️ Modul 2: Manipulasi Strim Data &amp; Kawalan Memori (Zero OOM)</div>
+    <div class="grid-lessons">
+      <div class="lesson-box">
+        <h3>2.1 Seni Bina Streams &amp; Backpressure</h3>
+        <p>Apabila penghantar data lebih laju daripada penerima, memori pelayan akan melimpah. Mekanisme <strong>Backpressure</strong> memberi isyarat kepada sumber untuk menjeda pembacaan sehingga penampan (buffer) selamat dikosongkan.</p>
+        <pre class="code-view"><span class="kw">const</span> { pipeline } = require(<span class="str">'stream/promises'</span>);
+<span class="kw">const</span> zlib = require(<span class="str">'zlib'</span>);
+
+<span class="cmt">// Pemprosesan berjuta baris tanpa beban RAM</span>
+<span class="kw">await</span> <span class="fn">pipeline</span>(
+  fs.<span class="fn">createReadStream</span>(<span class="str">'fail-besar.log'</span>),
+  zlib.<span class="fn">createGzip</span>(),
+  fs.<span class="fn">createWriteStream</span>(<span class="str">'arkib.log.gz'</span>)
+);</pre>
+      </div>
+
+      <div class="lesson-box">
+        <h3>2.2 Pengoptimuman Garbage Collection (V8 GC)</h3>
+        <p>Elakkan mencipta jutaan objek sementara pendek di dalam fungsi kitaran pantas. Kitaran GC yang kerap akan menyebabkan 'GC pauses' yang menurunkan Throughput (RPS) pelayan anda sehingga 40%.</p>
+        <pre class="code-view"><span class="cmt">// Amalan Baik: Guna semula Buffer (Object Pooling)</span>
+<span class="kw">const</span> sharedBuf = Buffer.<span class="fn">allocUnsafe</span>(<span class="kw">1024</span>);
+<span class="cmt">// Elak alokasi berulang dalam loop ribuan kali</span></pre>
+      </div>
+    </div>
+
+    <!-- BAHAGIAN 3 -->
+    <div class="section-title">🌐 Modul 3: Fullstack ke Backend Berprestasi Tinggi</div>
+    <div class="grid-lessons">
+      <div class="lesson-box">
+        <h3>3.1 Caching Berperingkat: Stale-While-Revalidate</h3>
+        <p>Jangan biarkan pangkalan data menjawab permintaan berulang. Gunakan strategi HTTP Caching di hadapan Cloudflare CDN &amp; In-Memory LRU Cache untuk masa tindak balas 5 milisaat.</p>
+        <pre class="code-view">res.<span class="fn">set</span>({
+  <span class="str">'Cache-Control'</span>: <span class="str">'public, max-age=60, stale-while-revalidate=600'</span>,
+  <span class="str">'CDN-Cache-Control'</span>: <span class="str">'max-age=3600'</span>
+});</pre>
+      </div>
+
+      <div class="lesson-box">
+        <h3>3.2 Komunikasi Dua Hala: SSE vs WebSockets</h3>
+        <p>Bagi data masa-nyata satu hala (seperti papan mata, status radar &amp; amaran banjir), <strong>Server-Sent Events (SSE)</strong> menggunakan protokol HTTP biasa yang jauh lebih ringan dan mesra bateri telefon berbanding WebSocket penuh.</p>
+        <pre class="code-view"><span class="cmt">// Menghantar strim SSE ringan</span>
+res.<span class="fn">writeHead</span>(<span class="kw">200</span>, {
+  <span class="str">'Content-Type'</span>: <span class="str">'text/event-stream'</span>,
+  <span class="str">'Connection'</span>: <span class="str">'keep-alive'</span>
+});
+res.<span class="fn">write</span>(<span class="str">`data: ${JSON.stringify(liveData)}\n\n`</span>);</pre>
+      </div>
+    </div>
+
+    <!-- BAHAGIAN 4 -->
+    <div class="section-title">🧠 Modul 4: Pengkomputeran Selari (Worker Threads)</div>
+    <div class="grid-lessons">
+      <div class="lesson-box" style="grid-column: span 2;">
+        <h3>4.1 Mengagihkan Beban Algoritma ke Multi-Core CPU</h3>
+        <p>Apabila anda perlu melakukan analisis teks carian, pemprosesan imej atau pengiraan matematik berat, alihkan kerja tersebut kepada <code>worker_threads</code> supaya thread utama pelayan kekal pantas menjawab trafik pengunjung.</p>
+        <pre class="code-view"><span class="kw">const</span> { Worker, isMainThread, parentPort } = require(<span class="str">'worker_threads'</span>);
+
+<span class="kw">if</span> (isMainThread) {
+  <span class="kw">const</span> worker = <span class="kw">new</span> <span class="fn">Worker</span>(__filename);
+  worker.<span class="fn">on</span>(<span class="str">'message'</span>, (hasil) => console.<span class="fn">log</span>(<span class="str">'Hasil Pengiraan:'</span>, hasil));
+} <span class="kw">else</span> {
+  <span class="cmt">// Berjalan pada teras CPU berasingan</span>
+  <span class="kw">let</span> kira = <span class="kw">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="kw">0</span>; i &lt; <span class="kw">1e8</span>; i++) kira += i;
+  parentPort.<span class="fn">postMessage</span>(kira);
+}</pre>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <h4>💡 Nasihat Emas Seni Bina Tukuk-OS:</h4>
+      <p><em>"Kekuatan perisian bukan terletak pada betapa besarnya RAM pelayan yang anda sewa, tetapi pada seberapa mendalam anda memahami kecekapan setiap bait data dan masa kitaran CPU."</em> Jangan sesekali membina sistem yang memerlukan pelayan mahal semata-mata kerana kod yang tidak dioptimumkan.</p>
+    </div>
+
+    <!-- Live Interactive Sandbox -->
+    <div class="sandbox-panel">
+      <h3 style="margin:0 0 8px; color:var(--text);">🧪 Makmal Simulasi: Uji Aliran Event Loop &amp; Microtask</h3>
+      <p style="color:var(--muted); font-size:0.92rem; margin:0 0 14px;">Pilih senario di bawah untuk melihat bagaimana enjin JavaScript menyusun masa pelaksanaan kod Asynchronous secara langsung:</p>
+      
+      <button class="btn-sim" onclick="runEventLoopTest()">Uji 1: Promise vs setTimeout</button>
+      <button class="btn-sim" onclick="runAsyncAwaitTest()" style="background:#2dd4a8;">Uji 2: Async/Await Concurrency</button>
+      <button class="btn-sim" onclick="clearConsole()" style="background:transparent; border:1px solid var(--line); color:var(--muted);">Bersihkan Konsol</button>
+      
+      <div class="console-screen" id="simOutput">> Tekan butang ujian di atas untuk memulakan simulasi enjin...</div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  Tukuk-OS &middot; <a href="/">Search</a> &middot; <a href="/docs">Docs</a> &middot; <a href="/blog">Blog</a> &middot; Dibina dengan Jiwa &amp; Kecekapan Penuh
+</footer>
+
+<script>
+const out = document.getElementById('simOutput');
+function log(msg) { out.textContent += msg + '\n'; out.scrollTop = out.scrollHeight; }
+function clearConsole() { out.textContent = '> Konsol dibersihkan.\n'; }
+
+function runEventLoopTest() {
+  clearConsole();
+  log('⚡ [Call Stack] Fasa 1: Kod Senkron Mula Dijalankan');
+  
+  setTimeout(() => {
+    log('⏰ [Macrotask Timers] Fasa 4: setTimeout(0ms) selesai dilaksanakan oleh Event Loop.');
+  }, 0);
+
+  Promise.resolve().then(() => {
+    log('🚀 [Microtask Queue] Fasa 3: Promise.then selesai (Microtask sentiasa memotong barisan Macrotask).');
+  });
+
+  log('⚡ [Call Stack] Fasa 2: Kod Senkron Selesai. Call Stack kini kosong, Event Loop mula bekerja.');
+}
+
+async function runAsyncAwaitTest() {
+  clearConsole();
+  log('▶ [Ujian Concurrency] Menjalankan 2 fungsi asynchronous secara selari:');
+  
+  const start = performance.now();
+  const tugas1 = new Promise(r => setTimeout(() => { log('  ✓ Tugas A selesai (200ms)'); r('A'); }, 200));
+  const tugas2 = new Promise(r => setTimeout(() => { log('  ✓ Tugas B selesai (300ms)'); r('B'); }, 300));
+
+  await Promise.all([tugas1, tugas2]);
+  const duration = (performance.now() - start).toFixed(2);
+  log(`🎯 Semua tugas selesai dalam ${duration}ms (Bukan 500ms berurutan, tetapi 300ms secara selari!).`);
+}
+</script>
+<script src="/read-aloud.js" defer></script>
+</body>
+</html>

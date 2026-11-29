@@ -1,0 +1,20 @@
+{
+  "name": "tukuk-os-desktop",
+  "version": "2.1.0",
+  "description": "Tukuk-OS Desktop Application (Electron Wrapper)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron main.js",
+    "dev": "electron main.js --dev",
+    "no-sandbox": "electron main.js --no-sandbox",
+    "dist": "npm run dist:win && npm run dist:mac && npm run dist:linux",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac --x64 --arm64",
+    "dist:linux": "electron-builder --linux --x64 --arm64",
+    "dist:dir": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^42.11.18",
+    "electron-builder": "^26.5.0"
+  }
+}

@@ -1,0 +1,42 @@
+deploy: refuse the legacy rsync path unless someone forces it
+
+Found while correcting one stale comment in deploy/remote-deploy.sh, which turned
+out to be the least of it. That file is a second, working deploy path sitting next
+to the real one, and the way it fails is invisible: step 2 rsyncs the working tree
+over /opt/tukuk-os — a git clone — so the tree goes dirty, and scripts/auto-update.sh
+merges with --ff-only and refuses to overwrite a dirty tree. That refusal is correct
+behaviour, the guard that stops a stray local edit being stamped on production. The
+consequence is that the nightly timer then skips the merge, logs nothing interesting,
+and production drifts days behind main while every run looks green. The same ship
+that fixes the lag also re-dirties the tree, so the box can sit un-updatable for
+weeks and nobody has to be told.
+
+It also does two more things the deploy path cannot: `chown -R`s the whole directory
+to the login user, against the root-owned clone that every git operation on the box
+depends on (the same fight scripts/ship-to-box.sh wages with safe.directory), and the
+rsync carries .env over the production one — keys, tunnel token, everything the server
+generated for itself. And its Cloudflare step can only ever have failed, because the
+VPS token sees zero zones.
+
+Kept rather than deleted, because it does have one job left that git cannot do:
+bringing up a machine that has no clone yet. So it is now blocked behind an explicit
+TUKUK_FORCE_RSYNC_DEPLOY=1, as the first executable statement — before any step that
+could touch a server. The hardcoded `PASSWORD="1"` is gone; sshpass reads SSHPASS from
+the environment with `-e`, so nothing that used to be visible in `ps`, in shell history
+and to everyone who could clone the repo is visible any more.
+
+test/legacy-deploy-edge.test.js, six tests: the refusal is executed (safe — the guard
+is what runs, and a second test pins that ordering rather than trusting it), the reason
+has to stay in the header in terms of what it breaks, every sshpass call site must be
+`-e`, and the edge leases quoted by these runbooks are checked against the policy
+src/server.js actually installs. Nothing is green by construction: stripping the guard
+with sed and running the result changes the failure to the SSHPASS message, which is
+exactly what the first assertion is looking for. The purge script is asserted from its
+source only — its .env on the VPS holds a live token, so executing it would put a real
+API call and a zone id into test output.
+
+bash -n clean on all three scripts; 20/20 across legacy-deploy-edge + ship-to-box and
+10/10 in deploy-scripts-variables here, full suite on the server after the ship. That
+last suite is the one that runs check-shell-vars.js, and it only reads `set -u` scripts
+— remote-deploy.sh is not one, so it is outside that scan; every read added here uses a
+`${X:-}` default, which cannot be an unbound fatal whatever scans it.

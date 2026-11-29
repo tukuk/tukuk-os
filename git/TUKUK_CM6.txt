@@ -1,0 +1,19 @@
+deploy: wait for the server instead of calling a booting one unhealthy
+
+The first live run of scripts/ship-to-box.sh shipped 042d2f9 → 8bab588 correctly — push,
+bundle, byte count at the far end, in-repo verify, rotation, unit start, journal, HEAD
+equality — and then printed two warnings, because it read /health three seconds after
+auto-update.sh logged "done". `systemctl restart` returns as soon as the unit is started;
+this app takes a few seconds to bind 3000. Moments later the box's own record said
+{"stage":"done","ok":true,"from":"042d2f991…","to":"8bab58822…","seconds":7} with
+uptimeSeconds 17, and the journal showed exactly one Stopped/Started pair for
+tukuk-os.service: a clean deploy that the script had just labelled suspect.
+
+A warning that fires on success is worse than no warning, because it trains the reader to
+ignore the warnings that mean something. Both post-deploy reads are now polls with a
+stated deadline (journal 40 s, health 30 s) that stop the moment the answer arrives, and
+the health warning names the window it waited through rather than pretending the server
+is broken.
+
+Pinned by a ninth test in test/ship-to-box.test.js. 19/19 with deploy-scripts-variables,
+which now walks this script too.

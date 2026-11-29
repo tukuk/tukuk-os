@@ -1,0 +1,25 @@
+scripts: a bare check-shell-vars run is an error, not a pass
+
+`node scripts/check-shell-vars.js` with no arguments looped over `process.argv.slice(2)`,
+saw zero files, and exited 0 — the same code, and the same silence, as "every script you
+named is clean".
+
+This was not hypothetical for me: earlier today I ran exactly that command to "verify" the
+deploy scripts before writing a commit message, got the green, and only caught it by
+reading the file afterwards — the scan that actually covers the repo is
+test/deploy-scripts-variables.test.js, which calls the exported `scan()` per file and skips
+scripts without `set -u`. The commit message got rewritten; the footgun stayed, and it is
+the same class this suite keeps being written for: a checker that reports success without
+having looked.
+
+Now zero arguments is exit 2 with a usage line, kept a distinct code from exit 1 ("findings")
+so a caller can still tell "you asked wrong" from "the scripts are wrong". `deploy/REBUILD.md`
+documents the named-file form, which is the only form that ever worked, so nothing in the
+rebuild path changes behaviour. Both branches are pinned by a test in
+test/deploy-scripts-variables.test.js (11 there): the bare run must fail with
+"nothing to scan" on stderr, and the documented form must still print `OK
+deploy/purge-edge-cache.sh` on a script the recursive scan already knows is clean.
+
+Writing that test found a bug in the test itself first — `execFileSync(..., { stdio: 'pipe' })`
+without `encoding` hands back a Buffer, and `assert.match` on it threw about the Buffer
+instead of about the message, which is how a green-looking suite reports the wrong thing.

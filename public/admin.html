@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tukuk-OS — Server &amp; Website Admin Center</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="/theme.css">
+<style>
+  :root {
+    --bg: #0c0e12;
+    --panel: #14171f;
+    --panel-border: #232834;
+    --text: #e6e9ef;
+    --text-muted: #8c96a5;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  
+  .layout { display: flex; min-height: 100vh; }
+  
+  /* Sidebar */
+  aside {
+    width: 260px;
+    background: var(--panel);
+    border-right: 1px solid var(--panel-border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+  }
+  .brand-badge {
+    font-size: 0.72rem;
+    background: rgba(59, 130, 246, 0.2);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  nav.menu { display: flex; flex-direction: column; gap: 4px; }
+  .menu button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: all 0.15s;
+  }
+  .menu button:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+  .menu button.active { background: var(--accent); color: #fff; font-weight: 600; }
+  
+  /* Main Content */
+  main { flex: 1; padding: 32px 40px; max-width: 1100px; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .header h1 { margin: 0; font-size: 1.6rem; font-weight: 700; }
+  
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card h2 { margin-top: 0; margin-bottom: 16px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+  
+  /* Metrics Grid */
+  .grid-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stat-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-val { font-size: 1.6rem; font-weight: 700; }
+  .stat-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; margin-top: 10px; overflow: hidden; }
+  .stat-fill { height: 100%; background: var(--accent); border-radius: 999px; width: 0%; transition: width 0.4s; }
+  
+  /* Forms & Inputs */
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+  .help-text { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+  input[type="text"], input[type="password"], input[type="url"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  }
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 0;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+  .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+  .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+  .badge-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+  .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+  
+  .toggle-switch { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .toggle-switch input { display: none; }
+  .slider {
+    width: 44px; height: 24px; background: #374151; border-radius: 999px; position: relative; transition: background 0.2s;
+  }
+  .slider::before {
+    content: ""; position: absolute; width: 18px; height: 18px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s;
+  }
+  input:checked + .slider { background: var(--success); }
+  input:checked + .slider::before { transform: translateX(20px); }
+  
+  /* Web Terminal Styling */
+  .terminal-box {
+    background: #050608;
+    border: 1px solid #1f242f;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9rem;
+    color: #4ade80;
+    overflow: hidden;
+  }
+  .terminal-topbar {
+    background: #11141c;
+    padding: 8px 14px;
+    border-bottom: 1px solid #1f242f;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+  .terminal-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .terminal-output {
+    padding: 16px;
+    height: 320px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.45;
+    color: #cbd5e1;
+  }
+  .terminal-input-row {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #1f242f;
+    padding: 8px 14px;
+    background: #090b10;
+  }
+  .terminal-prompt { color: #3b82f6; font-weight: 700; margin-right: 8px; user-select: none; }
+  .terminal-input {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #4ade80;
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+  .quick-cmds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .quick-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--panel-border);
+    color: #94a3b8;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-family: monospace;
+    cursor: pointer;
+  }
+  .quick-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  /* Load governor: dense read-outs, not marketing cards */
+  .lg-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .lg-table th { text-align: left; color: var(--text-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--panel-border); white-space: nowrap; }
+  .lg-table td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+  .lg-table td.lg-name { font-family: inherit; white-space: normal; }
+  .lg-spark { display: flex; align-items: flex-end; gap: 2px; height: 56px; margin: 6px 0 2px; }
+  .lg-spark i { flex: 1 1 auto; min-width: 2px; background: var(--accent); opacity: 0.75; border-radius: 2px 2px 0 0; display: block; }
+  .lg-alert { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.88rem; }
+  .lg-sub { margin: 22px 0 8px; font-size: 1rem; font-weight: 700; }
+
+  /* Modal Login */
+  .auth-overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .auth-box {
+    background: var(--panel); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 32px; width: 100%; max-width: 380px; text-align: center;
+  }
+  
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  
+  @media (max-width: 768px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; border-right: 0; border-bottom: 1px solid var(--panel-border); }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Email + Passkey Gate -->
+<div id="authGate" class="auth-overlay">
+  <div class="auth-box">
+    <div style="font-size:2rem; margin-bottom:10px;">🔐</div>
+    <h2 style="margin:0 0 8px;">Tukuk-OS Admin</h2>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Sign in with your email and passkey. Only the authorised owner email may access this panel.</p>
+    <form id="authForm">
+      <input type="email" id="authEmail" placeholder="Admin email" autocomplete="off" spellcheck="false" style="margin-bottom:12px;" required>
+      <input type="password" id="authPassword" placeholder="Bootstrap password (first-time setup only)" autocomplete="current-password" style="margin-bottom:12px; display:none;">
+      <button type="submit" id="authPasskeyBtn" class="btn btn-primary" style="width:100%; justify-content:center;">🔑 Sign in with Passkey</button>
+      <button type="button" id="authRegisterBtn" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px; display:none;">🛡️ Register Passkey</button>
+      <div id="authBootstrapLink" style="margin-top:10px; text-align:center;" hidden>
+        <a href="#" id="authBootstrapToggle" style="color:var(--text-muted); font-size:0.8rem; text-decoration:underline;">Passkey on this device doesn't match? Enroll a new passkey with the bootstrap password.</a>
+      </div>
+      <div id="authErr" style="color:var(--danger); font-size:0.85rem; margin-top:10px;" hidden></div>
+      <div id="authHint" style="color:var(--text-muted); font-size:0.8rem; margin-top:10px;" hidden></div>
+    </form>
+    <div style="margin-top:14px;">
+      <a href="/" class="btn" style="background:transparent; border:1px solid var(--panel-border); color:var(--text-muted); width:100%; justify-content:center; display:inline-flex; text-decoration:none; font-size:0.9rem;">← Return to Search Engine</a>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <span>🔎 Tukuk-OS</span>
+      <span class="brand-badge">Control</span>
+    </div>
+    
+    <nav class="menu">
+      <button type="button" class="active" data-tab="tab-monitor">
+        <span>📊</span> <span>Server Monitor</span>
+      </button>
+      <button type="button" data-tab="tab-terminal">
+        <span>💻</span> <span>Web Terminal</span>
+      </button>
+      <button type="button" data-tab="tab-crawler">
+        <span>🌐</span> <span>Add Web Crawl</span>
+      </button>
+      <button type="button" data-tab="tab-ads">
+        <span>📢</span> <span>Ads (Google &amp; MS)</span>
+      </button>
+      <button type="button" data-tab="tab-ui">
+        <span>🎨</span> <span>UI &amp; Custom Theme</span>
+      </button>
+      <button type="button" data-tab="tab-posts">
+        <span>📝</span> <span>Articles &amp; Blog</span>
+      </button>
+      <button type="button" data-tab="tab-ai">
+        <span>🤖</span> <span>AI Engine &amp; Writer</span>
+      </button>
+    </nav>
+    
+    <div style="margin-top:auto; padding-top:20px; border-top:1px solid var(--panel-border);">
+      <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width:100%; justify-content:center; text-decoration:none;">
+        ↗ Open Search Engine
+      </a>
+    </div>
+  </aside>
+  
+  <main>
+    <div class="header">
+      <div>
+        <h1 id="pageTitle">Server &amp; Security Monitor</h1>
+        <div style="font-size:0.85rem; color:var(--text-muted);">Real-time performance for 2GB RAM server connected via Cloudflare</div>
+      </div>
+      <div>
+        <button id="refreshStatsBtn" class="btn btn-secondary">🔄 Refresh</button>
+      </div>
+    </div>
+    
+    <!-- Tab 1: Server & Security Monitor -->
+    <div id="tab-monitor" class="tab-pane active">
+      <div class="grid-stats">
+        <div class="stat-card">
+          <div class="stat-label">Node Process Memory</div>
+          <div class="stat-val" id="statRam">... MB</div>
+          <div class="stat-bar"><div class="stat-fill" id="statRamBar"></div></div>
+          <div class="help-text" id="statRamPercent">loading…</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Indexed Documents</div>
+          <div class="stat-val" id="statDocs">0</div>
+          <div class="help-text">Searchable web documents</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Server Uptime</div>
+          <div class="stat-val" id="statUptime">0m</div>
+          <div class="help-text">Service continuous uptime</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cloudflare Tunnel</div>
+          <div class="stat-val" id="statTunnel" style="color:var(--text-muted);">…</div>
+          <div class="help-text">Domain: tukuk.org</div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2>🛡️ Security &amp; Protection Status</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="badge badge-success">✓ ENABLED</span>
+            <div>
+              <strong>Cloudflare Edge SSL &amp; WAF</strong>
+              <div class="help-text">DDoS shield and edge cache enabled</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="badge badge-success">✓ TUNED</span>
+            <div>
+              <strong>ZRAM Swap &amp; Swappiness (10)</strong>
+              <div class="help-text">Compressed memory protection for 2GB RAM</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="badge badge-success">✓ ACTIVE</span>
+            <div>
+              <strong>Node.js Heap Capped (768MB)</strong>
+              <div class="help-text">Prevents Linux OOM (Out Of Memory) kills</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="badge badge-success">✓ ACTIVE</span>
+            <div>
+              <strong>Rate Limiting</strong>
+              <div class="help-text">Search request flood throttle</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card" id="missionCard">
+        <h2>🛰️ Mission Control <span class="badge badge-success" id="mcBadge" hidden>live</span></h2>
+        <p class="help-text" style="margin-bottom:16px;">
+          One tile per subsystem the site runs for its readers — the number it exists to raise
+          (manfaat hari ini), the books catalogue, every feed's own freshness, and last night's
+          off-site backup. Nothing here re-fetches a source: it reads what the server already knows.
+        </p>
+        <div class="grid-stats" id="mcStats"></div>
+        <div class="lg-sub" id="mcFeedsHead" hidden>Feeds</div>
+        <div id="mcFeeds" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+
+      <div class="card" id="loadCard">
+        <h2>🧮 Load Governor
+          <span class="badge badge-success" id="loadBadge" hidden>live</span>
+          <span class="badge badge-danger" id="loadStaleBadge" hidden>stale</span>
+        </h2>
+        <p class="help-text" id="loadLead" style="margin-bottom:16px;">
+          Sampled on the server every 2 minutes by <code>load-governor.timer</code>. It watches the
+          whole machine, not just this website: the incident it was written for was a GUI login greeter
+          burning 86% of a core for 3.5 days while <code>/health</code> stayed green.
+        </p>
+        <div class="grid-stats" id="loadStats"></div>
+        <div id="loadTrend" hidden>
+          <div class="stat-label">Load average, last <span id="loadTrendN">0</span> samples (2 min apart)</div>
+          <div class="lg-spark" id="loadSpark"></div>
+        </div>
+        <div class="lg-sub" id="loadServicesHead" hidden>Services</div>
+        <div style="overflow-x:auto;"><table class="lg-table" id="loadServices"></table></div>
+        <div class="lg-sub" id="loadProcsHead" hidden>Processes with no service behind them</div>
+        <p class="help-text" id="loadProcsNote" hidden>
+          Anything here is running outside systemd: no restart policy, no memory cap, nothing that will
+          ever notice it misbehaving. This is where the greeter lived. “CPU (lifetime)” is the number that
+          proved it — 85.7% of a core averaged over 3.5 days of nobody logging in.
+        </p>
+        <div style="overflow-x:auto;"><table class="lg-table" id="loadProcs"></table></div>
+        <div class="lg-sub" id="loadAlertsHead" hidden>Alerts</div>
+        <div id="loadAlerts"></div>
+      </div>
+
+      <div class="card">
+        <h2>🔥 Popular Search Queries</h2>
+        <div id="popularQueriesList" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span style="color:var(--text-muted);">No queries recorded yet.</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tab 2: Web Terminal -->
+    <div id="tab-terminal" class="tab-pane">
+      <div class="card">
+        <h2>💻 Server Web Terminal</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-top:0;">
+          Execute quick management commands directly on your server without opening SSH.
+        </p>
+        
+        <div class="terminal-box">
+          <div class="terminal-topbar">
+            <span class="terminal-dot" style="background:#ef4444;"></span>
+            <span class="terminal-dot" style="background:#f59e0b;"></span>
+            <span class="terminal-dot" style="background:#10b981;"></span>
+            <span style="margin-left:8px;">tukuk@server:~ (bash)</span>
+          </div>
+          <div class="terminal-output" id="termOutput">Tukuk-OS Server Shell Console v2.1
+System: Linux (Ubuntu 24.04 LTS / 2GB RAM)
+Type a command below or click a quick action.
+</div>
+          <div class="terminal-input-row">
+            <span class="terminal-prompt">tukuk@server:~$</span>
+            <input type="text" id="termInput" class="terminal-input" placeholder="Type command here and press Enter..." autocomplete="off">
+          </div>
+        </div>
+        
+        <div class="quick-cmds">
+          <button type="button" class="quick-btn" data-cmd="free -h">free -h</button>
+          <button type="button" class="quick-btn" data-cmd="uptime">uptime</button>
+          <button type="button" class="quick-btn" data-cmd="df -h">df -h</button>
+          <button type="button" class="quick-btn" data-cmd="node -v">node -v</button>
+          <button type="button" class="quick-btn" data-cmd="systemctl status tukuk-os --no-pager">systemctl status tukuk-os</button>
+          <button type="button" class="quick-btn" data-cmd="ps aux --sort=-%mem | head -8">top memory processes</button>
+          <button type="button" class="quick-btn" data-cmd="git status">git status</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tab 3: Crawler (Add Websites) -->
+    <div id="tab-crawler" class="tab-pane">
+      <div class="card">
+        <h2>🌐 Add Websites to Tukuk-OS Index</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-top:0;">
+          Expand your search engine index! Enter any website URL or XML sitemap to automatically extract and index its pages.
+        </p>
+        
+        <form id="crawlForm">
+          <div class="form-group">
+            <label for="crawlUrl">Target Website or Sitemap URL</label>
+            <input type="url" id="crawlUrl" placeholder="https://example.com or https://example.com/sitemap.xml" required>
+            <div class="help-text">Examples: your blog, personal site, documentation portal, or any public web address.</div>
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label for="crawlMode">Crawl Strategy</label>
+              <select id="crawlMode">
+                <option value="single">Single Page (Just this exact URL)</option>
+                <option value="site" selected>Crawl Whole Site (Follow internal links)</option>
+                <option value="sitemap">Sitemap (Read all links from sitemap.xml)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="crawlMax">Max Pages (To save 2GB RAM)</label>
+              <input type="number" id="crawlMax" value="25" min="1" max="200">
+            </div>
+          </div>
+          
+          <button type="submit" id="crawlSubmitBtn" class="btn btn-primary">
+            🚀 Start Crawling &amp; Indexing
+          </button>
+        </form>
+        
+        <div id="crawlStatusBox" style="margin-top:20px;" hidden>
+          <div style="font-weight:600; margin-bottom:8px;" id="crawlStatusTitle">Crawling...</div>
+          <div class="log-box" id="crawlLogs">Connecting to target...</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tab 4: Ads & Monetization -->
+    <div id="tab-ads" class="tab-pane">
+      <div class="card">
+        <h2>📢 Google &amp; Microsoft Ads Settings ("Rumah Iklan")</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem;">
+          Configure Google AdSense and Microsoft Advertising (Bing Ads) banners safely.
+        </p>
+        
+        <form id="adsForm">
+          <h3 style="margin-top:24px; font-size:1.05rem; border-bottom:1px solid var(--panel-border); padding-bottom:8px;">Google AdSense</h3>
+          <div class="form-group">
+            <label class="toggle-switch">
+              <input type="checkbox" id="adsEnabled">
+              <span class="slider"></span>
+              <span><strong>Enable Google AdSense</strong></span>
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label for="adsClient">AdSense Publisher ID (client)</label>
+            <input type="text" id="adsClient" placeholder="pub-XXXXXXXXXXXXXXXX or ca-pub-XXXXXXXXXXXXXXXX">
+            <div class="help-text">Either spelling works — the id is stored in its canonical <code>ca-pub-…</code> form. Copy it straight from AdSense → Account → <strong>Publisher ID</strong> (which shows it <em>without</em> the <code>ca-</code>). Anything else in this field is kept visible to you but serves <strong>no ads</strong>, and with no client id the whole AdSense surface stays off: no loader, no units, no Funding Choices tag, no <code>google-adsense-account</code> meta. Also confirm <code>ads.txt</code> names the same publisher, and that <code>ADSENSE_APPROVED=1</code> is set in this server's <code>.env</code> — approval is deliberately an env decision, not a form field.</div>
+          </div>
+          
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label for="adsSlotTop">Top Banner Slot ID</label>
+              <input type="text" id="adsSlotTop" placeholder="digits only, e.g. 1234567890">
+            </div>
+            <div class="form-group">
+              <label for="adsSlotInArticle">In-Article Slot ID</label>
+              <input type="text" id="adsSlotInArticle" placeholder="e.g. 3311224455">
+            </div>
+            <div class="form-group">
+              <label for="adsSlotBottom">Bottom Slot ID</label>
+              <input type="text" id="adsSlotBottom" placeholder="e.g. 9988776655">
+            </div>
+          </div>
+
+          <h3 style="margin-top:32px; font-size:1.05rem; border-bottom:1px solid var(--panel-border); padding-bottom:8px;">Microsoft Advertising (Bing Ads / Monetize)</h3>
+          <div class="form-group">
+            <label class="toggle-switch">
+              <input type="checkbox" id="msAdsEnabled">
+              <span class="slider"></span>
+              <span><strong>Enable Microsoft Advertising</strong></span>
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label for="msAdsTagId">Microsoft Partner / Tag ID</label>
+            <input type="text" id="msAdsTagId" placeholder="e.g. ms-pub-12345678">
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label for="msAdsSlotTop">Microsoft Header Slot ID</label>
+              <input type="text" id="msAdsSlotTop" placeholder="e.g. 1001">
+            </div>
+            <div class="form-group">
+              <label for="msAdsSlotBottom">Microsoft Footer Slot ID</label>
+              <input type="text" id="msAdsSlotBottom" placeholder="e.g. 1002">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="msAdsUsmSrc">Microsoft USM — Universal Script URL</label>
+            <input type="url" id="msAdsUsmSrc" placeholder="https://c.bing.com/.../usm.js">
+            <div class="help-text">Alternative to "Auto ads" from Microsoft. Paste the <strong>single script URL</strong> given by the Microsoft dashboard (monetize/usm) here. When <em>Enable Microsoft Advertising</em> is on, the loader is injected into the head of every ad-safe page. Empty = no USM.</div>
+          </div>
+
+          <h3 style="margin-top:28px; font-size:1.02rem; border-bottom:1px solid var(--panel-border); padding-bottom:6px;">Full Microsoft Ads Snippets (HTML/JS)</h3>
+          <p style="color:var(--text-muted); font-size:.85rem; margin:6px 0 12px;">Microsoft (monetizenow) usually gives a full HTML/JS snippet per unit. Paste it here. The renderer injects it as-is when Microsoft Ads is enabled. Empty = nothing shown.</p>
+          <div class="form-group">
+            <label for="msAdsSnippetTop">Header Snippet (blog + top of article)</label>
+            <textarea id="msAdsSnippetTop" rows="3" placeholder="&lt;script src=...&gt; or &lt;ins ...&gt;"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="msAdsSnippetInArticle">In-Article Snippet (middle of article)</label>
+            <textarea id="msAdsSnippetInArticle" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="msAdsSnippetBottom">Footer Snippet (bottom of blog/article)</label>
+            <textarea id="msAdsSnippetBottom" rows="3"></textarea>
+          </div>
+          
+          <h3 style="margin-top:32px; font-size:1.05rem; border-bottom:1px solid var(--panel-border); padding-bottom:8px;">Microsoft Clarity (Analitik usage)</h3>
+          <div class="form-group">
+            <label class="toggle-switch">
+              <input type="checkbox" id="clarityEnabled">
+              <span class="slider"></span>
+              <span><strong>Enable Microsoft Clarity</strong></span>
+            </label>
+          </div>
+          
+          <div class="form-group">
+            <label for="clarityId">Clarity Project ID</label>
+            <input type="text" id="clarityId" placeholder="e.g. abc1def234">
+            <div class="help-text">Get the ID from <a href="https://clarity.microsoft.com" target="_blank" rel="noopener noreferrer">clarity.microsoft.com</a>. It only loads when enabled (see /api/public/settings).</div>
+          </div>
+
+          <h3 style="margin-top:32px; font-size:1.05rem; border-bottom:1px solid var(--panel-border); padding-bottom:8px;">Google Tag (Tag Manager)</h3>
+          <div class="form-group">
+            <label class="toggle-switch">
+              <input type="checkbox" id="gtmEnabled">
+              <span class="slider"></span>
+              <span><strong>Enable Google Tag Manager</strong></span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="gtmId">Google Tag ID</label>
+            <input type="text" id="gtmId" placeholder="G-HLPDZPEYMN">
+            <div class="help-text">The single Google tag for the site. Paste either the <strong>GA4 measurement ID</strong> (<code>G-…</code>, from Analytics → property settings → Data streams — the site then loads Google's "install manually" gtag.js for you), <em>or</em> a <strong>Tag Manager container</strong> (<code>GT-…</code>/<code>GTM-…</code>, in which case configure <strong>Google Analytics&nbsp;4</strong> <em>inside</em> the container at <a href="https://tagmanager.google.com" target="_blank" rel="noopener noreferrer">tagmanager.google.com</a>). Use ONE only — installing both double-counts pageviews. Loads on content pages only (not the tag-free legal pages). It only loads when enabled.<br>tukuk.org's property is <strong>G-HLPDZPEYMN</strong>; leaving the field empty lets the code default (the same id) apply. The container this used to require (<code>GT-PZXWTWW8</code>) is now read as "not configured" and ignored, so this field shows the id the site actually loads — save it once to make the stored value match. Google Ads conversions/remarketing (<code>AW-…</code>) attach as a <em>destination</em> of that tag in the Google console, never as a second script here.</div>
+          </div>
+
+          <h3 style="margin-top:32px; font-size:1.05rem; border-bottom:1px solid var(--panel-border); padding-bottom:8px;">⚡ Fast Ad Network (Adsterra / PropellerAds / etc)</h3>
+          <div class="form-group">
+            <label class="toggle-switch">
+              <input type="checkbox" id="thirdPartyAdEnabled">
+              <span class="slider"></span>
+              <span><strong>Enable the Fast Network</strong></span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="thirdPartyAdSrc">Universal script URL (one <code>&lt;script src&gt;</code>)</label>
+            <input type="url" id="thirdPartyAdSrc" placeholder="https://pl1234.example.com/p/1234.js">
+            <div class="help-text" style="color:#ff8a8a;">⚠️ When <strong>ON</strong>, this network <strong>replaces AdSense</strong> on every page (never mixed — avoids an AdSense BAN). <strong>Turn this toggle off as soon as your AdSense starts serving ads.</strong> Get the URL from the dashboard (Adsterra/PropellerAds → Zone → Universal/Smart Code → copy <code>src</code>).</div>
+          </div>
+
+          <h3 style="margin-top:32px; font-size:1.05rem; border-bottom:1px solid var(--panel-border); padding-bottom:8px;">🛒 Affiliate Products (Recommendations)</h3>
+          <p style="color:var(--text-muted); font-size:.85rem; margin:6px 0 12px;">Shown on <a href="/rekomendasi" target="_blank" rel="noopener">/rekomendasi</a>. Format: JSON array. Replace <code>url</code> with your <strong>real affiliate links</strong> (Shopee/Amazon/Hostinger/NordVPN etc). Empty = use the default list.</p>
+          <div class="form-group">
+            <textarea id="affiliateProducts" rows="8" style="font-family:monospace; font-size:.85rem;" placeholder='[{"name":"Hostinger","blurb":"Affordable hosting","price":"from RM10/mo","url":"https://your-affiliate-link","cta":"View Plans"}]'></textarea>
+            <div class="help-text">Available fields: <code>name</code>, <code>blurb</code>, <code>price</code>, <code>url</code>, <code>cta</code>. Outbound links automatically get <code>rel="sponsored nofollow"</code> (Google-compliant).</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:16px;">💾 Save Ad Settings</button>
+          <span id="adsSavedBadge" class="badge badge-success" style="margin-left:12px;" hidden>Settings Saved!</span>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Tab 5: UI & Custom Theme -->
+    <div id="tab-ui" class="tab-pane">
+      <div class="card">
+        <h2>🎨 Website UI &amp; Custom Theme / Wallpaper</h2>
+        
+        <form id="uiForm">
+          <div class="form-group">
+            <label for="siteTitle">Website Name</label>
+            <input type="text" id="siteTitle" value="Tukuk-OS">
+          </div>
+          
+          <div class="form-group">
+            <label for="siteTagline">Header Tagline</label>
+            <input type="text" id="siteTagline" value="Search, AI, apps &amp; games — free, no account, works even on 2G">
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label for="defaultTheme">Default Color Theme</label>
+              <select id="defaultTheme">
+                <option value="system">System (Auto light/dark)</option>
+                <option value="dark" selected>Dark Mode (Default)</option>
+                <option value="light">Light Mode</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="defaultAccent">Primary Accent Color</label>
+              <select id="defaultAccent">
+                <option value="blue" selected>Electric Blue</option>
+                <option value="green">Emerald Green</option>
+                <option value="violet">Purple Violet</option>
+                <option value="amber">Warm Amber</option>
+                <option value="rose">Neon Rose</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 style="margin-top:24px; font-size:1.05rem; border-bottom:1px solid var(--panel-border); padding-bottom:8px;">Background Wallpaper / Animation</h3>
+          
+          <div class="form-group">
+            <label for="bgMode">Background Visual Effect</label>
+            <select id="bgMode">
+              <option value="default" selected>Default Solid Minimalist (Best for 2GB RAM)</option>
+              <option value="aurora">Animated Aurora Glow (CSS Mesh, ultra-smooth)</option>
+              <option value="stars">Deep Space Starfield (CSS Stars)</option>
+              <option value="custom">Custom Image / Animated GIF / Wallpaper URL</option>
+            </select>
+          </div>
+          
+          <div class="form-group" id="customBgGroup">
+            <label for="customBgUrl">Custom Background Wallpaper URL (Image, GIF, WebM)</label>
+            <input type="url" id="customBgUrl" placeholder="https://images.unsplash.com/... or https://domain.com/live-bg.gif">
+            <div class="help-text">Enter any direct URL to a picture or animated wallpaper.</div>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">💾 Save Branding &amp; UI</button>
+          <span id="uiSavedBadge" class="badge badge-success" style="margin-left:12px;" hidden>Saved!</span>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Tab 6: Articles & Blog (Stor) -->
+    <div id="tab-posts" class="tab-pane">
+      <div class="card">
+        <h2 id="postFormTitle">📝 Publish New Blog Article</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem;">Articles published here are immediately indexed and available at <code>/blog</code> and search results. Press <b>Edit</b> on any stored article to change it here.</p>
+        
+        <form id="postForm">
+          <div class="form-group">
+            <label for="postTitle">Article Title</label>
+            <input type="text" id="postTitle" placeholder="e.g. Building an Inverted Index in Node.js" required>
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label for="postSlug">Custom Slug (URL path)</label>
+              <input type="text" id="postSlug" placeholder="e.g. building-inverted-index">
+            </div>
+            <div class="form-group">
+              <label for="postTags">Tags (comma separated)</label>
+              <input type="text" id="postTags" placeholder="search, nodejs, linux">
+            </div>
+          </div>
+          
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label for="postStatus">Visibility</label>
+              <select id="postStatus">
+                <option value="published" selected>Published</option>
+                <option value="draft">Draft (hidden from site &amp; search)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="postSchedule">Schedule publish (optional)</label>
+              <input type="datetime-local" id="postSchedule">
+              <div class="help-text">Empty = publish now. A future date keeps it hidden until then.</div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="postContent">Article Body (Markdown)</label>
+            <textarea id="postContent" rows="8" placeholder="Write your article in Markdown..." required></textarea>
+          </div>
+          
+          <button type="submit" id="postSubmitBtn" class="btn btn-primary">🚀 Publish Article</button>
+          <span id="postEditingBadge" class="badge" style="margin-left:12px; color:var(--accent);" hidden>Editing: <b id="postEditingSlug"></b> · <a href="#" id="postCancelEdit" style="color:var(--text-muted);">cancel</a></span>
+          <span id="postSavedBadge" class="badge badge-success" style="margin-left:12px;" hidden>Article Published!</span>
+        </form>
+      </div>
+      
+      <div class="card">
+        <h2>📚 Stored Articles</h2>
+        <div id="postsList">Loading articles...</div>
+      </div>
+    </div>
+    
+    <!-- Tab 7: AI Engine & Writer -->
+    <div id="tab-ai" class="tab-pane">
+      <div class="card">
+        <h2>🤖 AI Engine &amp; Automatic Writer Setup</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem;">
+          Configure AI generation for articles, storytelling, and smart answers. Supports Cloud API (for 2GB RAM) and Local Ollama (for larger servers).
+        </p>
+        
+        <form id="aiConfigForm">
+          <div class="form-group">
+            <label for="aiProvider">AI Engine Provider</label>
+            <select id="aiProvider">
+              <option value="gemini" selected>Google Gemini API (Cloud - 0MB Server RAM Usage)</option>
+              <option value="ollama">Local Self-Hosted Ollama (For Upgraded Server 16GB+ RAM)</option>
+            </select>
+          </div>
+          
+          <div id="geminiGroup">
+            <div class="form-group">
+              <label for="aiApiKey">Gemini API Key</label>
+              <input type="password" id="aiApiKey" placeholder="AIzaSy...">
+              <div class="help-text">Get a free API key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.</div>
+            </div>
+            <div class="form-group">
+              <label for="aiModel">Gemini Model</label>
+              <select id="aiModel">
+                <option value="gemini-2.5-flash" selected>gemini-2.5-flash (Fastest &amp; Most Cost-Effective)</option>
+                <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (High Quality Reasoning)</option>
+              </select>
+            </div>
+          </div>
+          
+          <div id="ollamaGroup" hidden>
+            <div class="form-group">
+              <label for="ollamaUrl">Local Ollama URL</label>
+              <input type="url" id="ollamaUrl" value="http://127.0.0.1:11434">
+            </div>
+            <div class="form-group">
+              <label for="ollamaModel">Local Model Name</label>
+              <input type="text" id="ollamaModel" value="llama3.2">
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-primary">💾 Save AI Engine Settings</button>
+          <span id="aiSavedBadge" class="badge badge-success" style="margin-left:12px;" hidden>Saved!</span>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>✍️ AI Article &amp; Story Generator Playground</h2>
+        <p style="color:var(--text-muted); font-size:0.92rem;">
+          Ask AI to write a full Markdown blog article, story, or guide. You can review it and publish directly to Tukuk-OS with 1 click!
+        </p>
+        
+        <div class="form-group">
+          <label for="aiPrompt">Topic or Writing Prompt</label>
+          <textarea id="aiPrompt" rows="3" placeholder="e.g. Write a comprehensive guide on setting up a self-hosted search engine with Ubuntu and Cloudflare..."></textarea>
+        </div>
+        
+        <button type="button" id="aiGenBtn" class="btn btn-primary">✨ Generate Article with AI</button>
+        
+        <div id="aiResultBox" style="margin-top:20px;" hidden>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Generated Content:</strong>
+            <button type="button" id="aiCopyBtn" class="btn btn-secondary" style="font-size:0.8rem; padding:4px 10px;">📋 Copy to Blog Form</button>
+          </div>
+          <div class="log-box" id="aiResultText" style="max-height:360px;"></div>
+        </div>
+      </div>
+    </div>
+    
+  </main>
+</div>
+
+<script>
+  let authToken = localStorage.getItem('tukuk_admin_token') || '';
+  
+  // Tab switching
+  const tabs = document.querySelectorAll('.menu button');
+  const panes = document.querySelectorAll('.tab-pane');
+  const pageTitle = document.getElementById('pageTitle');
+  
+  const tabTitles = {
+    'tab-monitor': 'Server & Security Monitor',
+    'tab-terminal': 'Server Web Terminal',
+    'tab-crawler': 'Add Web Crawl & Index',
+    'tab-ads': 'Google & Microsoft Ads',
+    'tab-ui': 'Website UI & Custom Theme',
+    'tab-posts': 'Article Storage & Blog',
+    'tab-ai': 'AI Engine & Automatic Writer'
+  };
+  
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      panes.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      document.getElementById(target).classList.add('active');
+      pageTitle.textContent = tabTitles[target] || 'Admin Center';
+      if (target === 'tab-terminal') document.getElementById('termInput').focus();
+    });
+  });
+  
+  // ── WebAuthn passkey helpers ──────────────────────────────────────────────
+  const authEmailEl = document.getElementById('authEmail');
+  const authPassEl = document.getElementById('authPassword');
+  const authPasskeyBtn = document.getElementById('authPasskeyBtn');
+  const authRegisterBtn = document.getElementById('authRegisterBtn');
+  const authBootstrapLinkEl = document.getElementById('authBootstrapLink');
+  const authErrEl = document.getElementById('authErr');
+  const authHintEl = document.getElementById('authHint');
+  let authConfig = null;
+
+  function showErr(msg) {
+    if (msg) { authErrEl.textContent = msg; authErrEl.hidden = false; }
+    else { authErrEl.textContent = ''; authErrEl.hidden = true; }
+  }
+  function b64urlToBuf(b64url) {
+    const s = String(b64url).replace(/-/g, '+').replace(/_/g, '/');
+    const pad = s + '='.repeat((4 - (s.length % 4)) % 4);
+    const bin = atob(pad);
+    const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return buf;
+  }
+  function bufToB64url(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function setSession(token) {
+    authToken = token;
+    localStorage.setItem('tukuk_admin_token', token);
+    document.getElementById('authGate').hidden = true;
+    showErr('');
+    loadData();
+  }
+  function forceLogout() {
+    localStorage.removeItem('tukuk_admin_token');
+    authToken = '';
+    document.getElementById('authGate').hidden = false;
+    loadAuthConfig();
+  }
+  function enterSetupMode() {
+    authPassEl.style.display = '';
+    authPasskeyBtn.style.display = 'none';
+    authRegisterBtn.style.display = '';
+    authBootstrapLinkEl.hidden = true;
+    authHintEl.hidden = false;
+    authHintEl.textContent = 'No passkey registered yet. Enroll your first passkey with e-mail + bootstrap password.';
+  }
+  function enterLoginMode() {
+    authPassEl.style.display = 'none';
+    authPasskeyBtn.style.display = '';
+    authRegisterBtn.style.display = 'none';
+    authBootstrapLinkEl.hidden = false;
+    authHintEl.hidden = true;
+  }
+
+  async function loadAuthConfig() {
+    try {
+      const res = await fetch('/api/admin/auth/config');
+      authConfig = await res.json();
+      // The email is NOT auto-filled anymore — it used to be revealed every time /admin
+      // was opened (leaked via /api/admin/auth/config). Type it once yourself.
+      if (authConfig && !authConfig.passkeysRegistered) enterSetupMode();
+      else enterLoginMode();
+      showDomainWarning();
+    } catch { /* keep the login mode */ }
+  }
+
+  // Warning up front: a passkey can only be registered/used on a domain that
+  // matches the server rpID (and over HTTPS). Otherwise the browser will
+  // always fail navigator.credentials with a confusing technical error —
+  // so tell users the real address they must open before trying.
+  function showDomainWarning() {
+    const rp = (authConfig && authConfig.rpID) || '';
+    if (!rp) return;
+    const host = location.hostname;
+    const suffixOk = host === rp || host.endsWith('.' + rp) || (host === 'localhost' && rp === 'localhost');
+    const secure = window.isSecureContext || host === 'localhost' || host === '127.0.0.1';
+    let msg = '';
+    if (!suffixOk) {
+      msg = '⚠️ Passkeys are tied to the domain "' + rp + '" but this page is opened at "' + host + '". '
+          + 'The browser will always refuse to create or use a passkey here. '
+          + 'Open https://' + rp + '/admin on this device instead — the panel works fully from that address.';
+    } else if (!secure) {
+      msg = '⚠️ This page is not on a secure connection (' + location.protocol + '). Browsers only allow passkeys on HTTPS. '
+          + 'Open https://' + rp + '/admin instead.';
+    }
+    if (msg) { authHintEl.hidden = false; authHintEl.textContent = msg; authHintEl.style.color = '#e0a94a'; }
+  }
+
+  function parseAuthOptions(o) {
+    return {
+      challenge: b64urlToBuf(o.challenge),
+      allowCredentials: (o.allowCredentials || []).map(c => ({ id: b64urlToBuf(c.id), type: c.type || 'public-key' })),
+      userVerification: o.userVerification || 'preferred',
+      timeout: o.timeout || 120000,
+      rpId: o.rpId || o.rpID || (authConfig && authConfig.rpID) || location.hostname
+    };
+  }
+  function serializeAuthCredential(cred) {
+    return {
+      id: cred.id,
+      rawId: bufToB64url(cred.rawId),
+      type: cred.type,
+      response: {
+        authenticatorData: bufToB64url(cred.response.authenticatorData),
+        clientDataJSON: bufToB64url(cred.response.clientDataJSON),
+        signature: bufToB64url(cred.response.signature),
+        userHandle: cred.response.userHandle ? bufToB64url(cred.response.userHandle) : null
+      }
+    };
+  }
+  function parseRegOptions(o) {
+    return {
+      challenge: b64urlToBuf(o.challenge),
+      rp: o.rp,
+      user: { id: b64urlToBuf(o.user.id), name: o.user.name, displayName: o.user.displayName },
+      pubKeyCredParams: o.pubKeyCredParams,
+      authenticatorSelection: o.authenticatorSelection,
+      attestation: o.attestation || 'none',
+      timeout: o.timeout || 120000,
+      excludeCredentials: (o.excludeCredentials || []).map(c => ({ id: b64urlToBuf(c.id), type: c.type || 'public-key' }))
+    };
+  }
+  function serializeRegCredential(cred) {
+    return {
+      id: cred.id,
+      rawId: bufToB64url(cred.rawId),
+      type: cred.type,
+      response: {
+        attestationObject: bufToB64url(cred.response.attestationObject),
+        clientDataJSON: bufToB64url(cred.response.clientDataJSON)
+      }
+    };
+  }
+
+  // Sign in with a passkey (form submit)
+  document.getElementById('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showErr('');
+    const email = authEmailEl.value.trim();
+    if (!email) return showErr('Email required');
+    try {
+      const startRes = await fetch('/api/admin/auth/login/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const start = await startRes.json();
+      if (start.status === 'needs-setup') return enterSetupMode();
+      if (!start.options) return showErr(start.error || 'Failed to start login.');
+      const credential = await navigator.credentials.get({ publicKey: parseAuthOptions(start.options) });
+      const finishRes = await fetch('/api/admin/auth/login/finish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, credential: serializeAuthCredential(credential) })
+      });
+      const finish = await finishRes.json();
+      if (finish.ok && finish.token) setSession(finish.token);
+      else showErr((finish.error || 'Passkey login failed.') + (finish.details ? ` — ${finish.details}` : ''));
+    } catch (err) {
+      showErr(err && err.message ? err.message : 'Passkey verification was cancelled or failed.');
+    }
+  });
+
+  // Escape hatch: the device passkey does not match / is lost — allow registering
+  // a NEW passkey with the bootstrap password even when the server already has
+  // passkeys (without it the user would be locked out completely).
+  document.getElementById('authBootstrapToggle').addEventListener('click', (e) => {
+    e.preventDefault();
+    authBootstrapLinkEl.hidden = true;
+    authPassEl.style.display = '';
+    authRegisterBtn.style.display = '';
+    authHintEl.hidden = false;
+    authHintEl.textContent = 'Fill in the bootstrap password and press Register Passkey. A new passkey will be added; old passkeys are kept.';
+  });
+
+  // Register the first passkey (email + bootstrap password)
+  authRegisterBtn.addEventListener('click', async () => {
+    showErr('');
+    const email = authEmailEl.value.trim();
+    const password = authPassEl.value;
+    if (!email) return showErr('Email required');
+    if (!password) return showErr('Bootstrap password required');
+    try {
+      const startRes = await fetch('/api/admin/auth/register/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const options = await startRes.json();
+      if (options.error) return showErr(options.error);
+      const credential = await navigator.credentials.create({ publicKey: parseRegOptions(options) });
+      const finishRes = await fetch('/api/admin/auth/register/finish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, credential: serializeRegCredential(credential) })
+      });
+      const finish = await finishRes.json();
+      if (finish.ok && finish.token) setSession(finish.token);
+      else showErr((finish.error || 'Passkey registration failed.') + (finish.details ? ` — ${finish.details}` : ''));
+    } catch (err) {
+      showErr(err && err.message ? err.message : 'Passkey registration was cancelled or failed.');
+    }
+  });
+
+  //auto-check the existing session (token) by calling a session-protected route
+  loadAuthConfig();
+  if (authToken) {
+    fetch('/api/admin/status', { headers: { 'Authorization': `Bearer ${authToken}` } })
+      .then(r => {
+        if (r.ok) { document.getElementById('authGate').hidden = true; loadData(); }
+        else { localStorage.removeItem('tukuk_admin_token'); authToken = ''; }
+      })
+      .catch(() => {});
+  }
+  
+  async function loadData() {
+    loadStatus();
+    loadLoad();
+    loadOverview();
+    loadSettings();
+    loadPosts();
+  }
+
+  // Mission control: benefits + books + feeds + backup from /api/admin/overview.
+  // An hour is stale for a quake feed and fresh for the holiday calendar, so the
+  // thresholds live here in the view, not in the API — the API only reports ages.
+  async function loadOverview() {
+    try {
+      const res = await fetch('/api/admin/overview', { headers: { 'Authorization': `Bearer ${authToken}` } });
+      if (res.status === 401) return forceLogout();
+      const d = await res.json();
+      document.getElementById('mcBadge').hidden = false;
+      const b = d.benefits || { date: null, count: 0 };
+      const k = d.books || {};
+      const cards = [
+        { label: 'Manfaat hari ini', val: (b.count || 0).toLocaleString(), sub: `${b.date || '—'} · lifetime ${((d.lifetime && d.lifetime.requests) || 0).toLocaleString()} requests, ${((d.lifetime && d.lifetime.errors) || 0).toLocaleString()} errors`, fill: Math.min(100, ((b.count || 0) / 1000) * 100) },
+        { label: 'Books shelves', val: (k.subjects || 0).toLocaleString(), sub: `${k.built || 0} built · ${(k.builtWorks || 0).toLocaleString()} works cached${k.lastError ? ' · last error: ' + k.lastError : ''}`, fill: Math.min(100, ((k.subjects || 0) / 1000) * 100) },
+      ];
+      const bk = d.backup;
+      cards.push(bk
+        ? { label: 'Drive backup', val: bk.ok ? '✓ tonight' : '✗ failed', sub: `${(bk.at || '').slice(0, 16).replace('T', ' ')} · ${(bk.files || []).map((f) => Math.round((f.bytes || 0) / 1048576) + ' MB').join(' + ') || 'no archives'}${bk.error ? ' · ' + bk.error : ''}`, fill: bk.ok ? 8 : 100 }
+        : { label: 'Drive backup', val: '—', sub: 'never run yet — install deploy/drive-backup.timer', fill: 100 });
+      document.getElementById('mcStats').innerHTML = cards.map((c) => `<div class="stat-card">
+        <div class="stat-label">${esc(c.label)}</div>
+        <div class="stat-val">${esc(c.val)}</div>
+        <div class="stat-bar"><div class="stat-fill" style="width:${c.fill}%"></div></div>
+        <div class="help-text">${esc(c.sub)}</div></div>`).join('');
+      const feeds = d.feeds || [];
+      document.getElementById('mcFeedsHead').hidden = feeds.length === 0;
+      document.getElementById('mcFeeds').innerHTML = feeds.map((f) => {
+        const cls = !f.ok ? 'badge-danger' : (f.ageHours === null || f.ageHours <= 26) ? 'badge-success' : 'badge-warning';
+        const txt = !f.ok ? 'no data' : f.ageHours === null ? 'ok' : f.ageHours <= 1 ? '<1h' : `${f.ageHours}h`;
+        return `<span title="${esc(f.label)}: ${esc(txt)}"><span class="badge ${cls}">${esc(txt)}</span> ${esc(f.label)}</span>`;
+      }).join('');
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  // The Node memory card needs two numbers that arrive from two endpoints: RSS from /status, the
+  // systemd cap from the governor snapshot. Both renderers call this, so whichever arrives last
+  // still draws the truth, and nothing is shown as a percentage before its denominator is known.
+  let lastRssMb = null, lastHeapMb = null, serviceCapMb = null;
+  function renderRamCard() {
+    const val = document.getElementById('statRam');
+    const bar = document.getElementById('statRamBar');
+    const sub = document.getElementById('statRamPercent');
+    if (lastRssMb === null) return;
+    val.textContent = `${lastRssMb} MB`;
+    if (serviceCapMb) {
+      const pct = Math.min(100, Math.round((lastRssMb / serviceCapMb) * 100));
+      bar.style.width = `${pct}%`;
+      sub.textContent = `${pct}% of the ${serviceCapMb} MB systemd MemoryMax for this service`;
+    } else {
+      bar.style.width = '0%';
+      sub.textContent = `heap ${lastHeapMb === null ? '…' : lastHeapMb + ' MB'} · cap not read yet`;
+    }
+  }
+
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  // "—" means "the governor could not know", which is not the same as 0.
+  function dash(v, suffix) {
+    return (v === null || v === undefined) ? '—' : `${v}${suffix || ''}`;
+  }
+
+  async function loadLoad() {
+    try {
+      const res = await fetch('/api/admin/load', { headers: { 'Authorization': `Bearer ${authToken}` } });
+      if (res.status === 401) return forceLogout();
+      const data = await res.json();
+      const stats = document.getElementById('loadStats');
+      const servicesTable = document.getElementById('loadServices');
+      const procsTable = document.getElementById('loadProcs');
+      const alertsBox = document.getElementById('loadAlerts');
+
+      if (!data.available) {
+        document.getElementById('loadBadge').hidden = true;
+        document.getElementById('loadStaleBadge').hidden = true;
+        servicesTable.innerHTML = '';
+        procsTable.innerHTML = '';
+        alertsBox.innerHTML = '';
+        stats.innerHTML = `<div class="stat-card" style="grid-column:1/-1;">
+          <div class="stat-label">No sample on this machine yet</div>
+          <div class="help-text">${esc(data.hint || 'run the installer once')}</div></div>`;
+        return;
+      }
+
+      const s = data.snapshot || {};
+      const h = s.host || {};
+      const services = s.services || [];
+      document.getElementById('loadBadge').hidden = Boolean(data.stale);
+      document.getElementById('loadStaleBadge').hidden = !data.stale;
+      document.getElementById('loadStaleBadge').textContent = data.stale
+        ? `stale — last sample ${data.ageSeconds}s ago, the timer is not running`
+        : 'stale';
+
+      const tukuk = services.find((x) => x.unit === 'tukuk-os.service');
+      serviceCapMb = tukuk && tukuk.memoryLimitMb ? tukuk.memoryLimitMb : null;
+      if (data.self) { lastRssMb = data.self.memoryRssMb; lastHeapMb = data.self.heapUsedMb; }
+      renderRamCard();
+
+      const tunnel = services.find((x) => x.unit === 'cloudflared.service');
+      const tEl = document.getElementById('statTunnel');
+      tEl.textContent = tunnel ? tunnel.state : 'unknown';
+      tEl.style.color = tunnel && tunnel.state === 'active/running' ? 'var(--success)' : 'var(--danger)';
+
+      const pressure = (used, total) => (total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0);
+      const cards = [
+        { label: 'Load (1 min)', val: dash(h.load1), sub: `${dash(h.load1)} / ${dash(h.load5)} / ${dash(h.load15)} on ${dash(h.cores)} cores`, fill: Math.min(100, Math.round((h.loadPerCore1 || 0) * 100)) },
+        { label: 'Memory Free', val: `${dash(h.memAvailMb, ' MB')}`, sub: `${dash(h.memAvailPct, '%')} of ${dash(h.memTotalMb, ' MB')} still available`, fill: 100 - (h.memAvailPct || 0) },
+        { label: 'Swap In Use', val: `${dash(h.swapUsedMb, ' MB')}`, sub: h.swapTotalMb ? `of ${h.swapTotalMb} MB` : 'no swap configured', fill: pressure(h.swapUsedMb || 0, h.swapTotalMb || 0) },
+        { label: 'Disk Free (/)', val: h.disk ? `${dash(h.disk.freeMb, ' MB')}` : '—', sub: h.disk ? `${h.disk.usedMb} MB used of ${h.disk.totalMb} MB` : 'not reported', fill: h.disk ? pressure(h.disk.usedMb, h.disk.totalMb) : 0 },
+        { label: 'Machine Uptime', val: `${dash(h.uptimeHours, ' h')}`, sub: `sampled ${dash(data.ageSeconds, 's')} ago · ${dash(s.processesScanned)} processes scanned`, fill: 0 },
+      ];
+      stats.innerHTML = cards.map((c) => `<div class="stat-card">
+        <div class="stat-label">${esc(c.label)}</div>
+        <div class="stat-val">${esc(c.val)}</div>
+        <div class="stat-bar"><div class="stat-fill" style="width:${c.fill}%"></div></div>
+        <div class="help-text">${esc(c.sub)}</div></div>`).join('');
+
+      const hist = (s.history || []).slice(-90);
+      document.getElementById('loadTrend').hidden = hist.length < 2;
+      document.getElementById('loadTrendN').textContent = hist.length;
+      if (hist.length >= 2) {
+        const max = Math.max(...hist.map((x) => Number(x.l1) || 0), 0.5);
+        document.getElementById('loadSpark').innerHTML = hist.map((x) => {
+          const pct = Math.max(3, Math.round(((Number(x.l1) || 0) / max) * 100));
+          return `<i style="height:${pct}%" title="${esc(x.t)} load ${esc(x.l1)} · free ${esc(x.av)} MB"></i>`;
+        }).join('');
+      }
+
+      document.getElementById('loadServicesHead').hidden = services.length === 0;
+      servicesTable.innerHTML = services.length ? `<thead><tr>
+        <th>Unit</th><th>State</th><th>Memory</th><th>Cap</th><th>CPU</th><th>CPU total</th><th>Restarts</th></tr></thead><tbody>${
+        services.map((x) => {
+          const color = x.state === 'active/running' ? 'var(--success)'
+            : x.state.indexOf('failed') === 0 || x.state === 'activating/start' ? 'var(--danger)' : 'var(--text-muted)';
+          return `<tr><td class="lg-name">${esc(x.unit)}</td>
+            <td style="color:${color};">${esc(x.state)}</td>
+            <td>${dash(x.memoryMb, ' MB')}</td><td>${dash(x.memoryLimitMb, ' MB')}</td>
+            <td>${dash(x.cpuPct, '%')}</td><td>${dash(x.cpuTotalText)}</td><td>${esc(x.restarts)}</td></tr>`;
+        }).join('')}</tbody>` : '';
+
+      const procs = s.unsupervised || [];
+      document.getElementById('loadProcsHead').hidden = procs.length === 0;
+      document.getElementById('loadProcsNote').hidden = procs.length === 0;
+      procsTable.innerHTML = procs.length ? `<thead><tr>
+        <th>Process</th><th>PID</th><th>CPU (interval)</th><th>CPU (lifetime)</th><th>CPU total</th><th>RSS</th></tr></thead><tbody>${
+        procs.map((p) => `<tr><td class="lg-name">${esc(p.comm)}</td><td>${esc(p.pid)}</td>
+          <td>${dash(p.cpuPct, '%')}</td><td>${dash(p.sinceStartPct, '%')}</td>
+          <td>${dash(p.cpuTotalText)}</td><td>${dash(p.rssMb, ' MB')}</td></tr>`).join('')}</tbody>` : '';
+
+      const alerts = data.alerts || [];
+      document.getElementById('loadAlertsHead').hidden = alerts.length === 0;
+      alertsBox.innerHTML = alerts.length ? alerts.map((a) => {
+        const cls = a.level === 'crit' ? 'badge-danger' : 'badge-warning';
+        return `<div class="lg-alert"><span class="badge ${cls}">${esc(a.level)}</span>
+          <div><div>${esc(a.text)}</div><div class="help-text">${esc(a.at)}</div></div></div>`;
+      }).join('') : '';
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  
+  async function loadStatus() {
+    try {
+      const res = await fetch('/api/admin/status', { headers: { 'Authorization': `Bearer ${authToken}` } });
+      if (res.status === 401) return forceLogout();
+      const data = await res.json();
+      
+      // Used to be `${pct}% of 2,048 MB RAM` with 2,048 typed into the page. This process is not
+      // the whole machine and the machine is not 2 GB, so the number came from neither.
+      lastRssMb = data.memoryRssMb;
+      lastHeapMb = data.heapUsedMb;
+      renderRamCard();
+
+      document.getElementById('statDocs').textContent = data.documentsCount || 0;
+      document.getElementById('statUptime').textContent = `${Math.round(data.uptimeSeconds / 60)}m`;
+      
+      const qList = document.getElementById('popularQueriesList');
+      if (data.popularQueries && data.popularQueries.length) {
+        qList.innerHTML = data.popularQueries.map(q => 
+          `<span style="background:rgba(255,255,255,0.06); padding:4px 10px; border-radius:999px; font-size:0.88rem;">${q.query} (${q.count})</span>`
+        ).join('');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  
+  document.getElementById('refreshStatsBtn').addEventListener('click', () => { loadStatus(); loadLoad(); loadOverview(); });
+  
+  // Load Settings
+  async function loadSettings() {
+    try {
+      const res = await fetch('/api/admin/settings', { headers: { 'Authorization': `Bearer ${authToken}` } });
+      if (res.status === 401) return forceLogout();
+      const s = await res.json();
+      
+      // Google Ads
+      document.getElementById('adsEnabled').checked = Boolean(s.adsEnabled);
+      document.getElementById('adsClient').value = s.adsClient || '';
+      document.getElementById('adsSlotTop').value = s.adsSlotTop || '';
+      document.getElementById('adsSlotInArticle').value = s.adsSlotInArticle || '';
+      document.getElementById('adsSlotBottom').value = s.adsSlotBottom || '';
+      
+      // Microsoft Ads
+      document.getElementById('msAdsEnabled').checked = Boolean(s.msAdsEnabled);
+      document.getElementById('msAdsTagId').value = s.msAdsTagId || '';
+      document.getElementById('msAdsSlotTop').value = s.msAdsSlotTop || '';
+      document.getElementById('msAdsSlotBottom').value = s.msAdsSlotBottom || '';
+      document.getElementById('msAdsSnippetTop').value = s.msAdsSnippetTop || '';
+      document.getElementById('msAdsSnippetInArticle').value = s.msAdsSnippetInArticle || '';
+      document.getElementById('msAdsSnippetBottom').value = s.msAdsSnippetBottom || '';
+      document.getElementById('msAdsUsmSrc').value = s.msAdsUsmSrc || '';
+      document.getElementById('affiliateProducts').value = s.affiliateProducts || '';
+      document.getElementById('thirdPartyAdEnabled').checked = Boolean(s.thirdPartyAdEnabled);
+      document.getElementById('thirdPartyAdSrc').value = s.thirdPartyAdSrc || '';
+      
+      // Microsoft Clarity
+      document.getElementById('clarityEnabled').checked = Boolean(s.clarityEnabled);
+      document.getElementById('clarityId').value = s.clarityId || '';
+      // Google Tag Manager
+      document.getElementById('gtmEnabled').checked = Boolean(s.gtmEnabled);
+      document.getElementById('gtmId').value = s.gtmId || '';
+      
+      // UI & Wallpaper
+      document.getElementById('siteTitle').value = s.siteTitle || 'Tukuk-OS';
+      document.getElementById('siteTagline').value = s.siteTagline || '';
+      document.getElementById('defaultTheme').value = s.defaultTheme || 'dark';
+      document.getElementById('defaultAccent').value = s.defaultAccent || 'blue';
+      document.getElementById('bgMode').value = s.bgMode || 'default';
+      document.getElementById('customBgUrl').value = s.customBgUrl || '';
+      
+      // AI — the real key is never returned; only show the saved status
+      document.getElementById('aiProvider').value = s.aiProvider || 'gemini';
+      document.getElementById('aiApiKey').value = '';
+      document.getElementById('aiApiKey').placeholder = s.aiApiKeySet ? `✓ saved (${s.aiApiKeyMasked || ''}) — leave empty to keep` : 'Enter API key';
+      document.getElementById('aiModel').value = s.aiModel || 'gemini-2.5-flash';
+      document.getElementById('ollamaUrl').value = s.ollamaUrl || 'http://127.0.0.1:11434';
+      document.getElementById('ollamaModel').value = s.ollamaModel || 'llama3.2';
+      toggleAiProvider(s.aiProvider || 'gemini');
+    } catch (err) {
+      console.error(err);
+    }
+  }
+  
+  function toggleAiProvider(p) {
+    document.getElementById('geminiGroup').hidden = (p === 'ollama');
+    document.getElementById('ollamaGroup').hidden = (p !== 'ollama');
+  }
+  document.getElementById('aiProvider').addEventListener('change', (e) => toggleAiProvider(e.target.value));
+  
+  // Save Ads
+  document.getElementById('adsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      adsEnabled: document.getElementById('adsEnabled').checked,
+      adsClient: document.getElementById('adsClient').value.trim(),
+      adsSlotTop: document.getElementById('adsSlotTop').value.trim(),
+      adsSlotInArticle: document.getElementById('adsSlotInArticle').value.trim(),
+      adsSlotBottom: document.getElementById('adsSlotBottom').value.trim(),
+      msAdsEnabled: document.getElementById('msAdsEnabled').checked,
+      msAdsTagId: document.getElementById('msAdsTagId').value.trim(),
+      msAdsSlotTop: document.getElementById('msAdsSlotTop').value.trim(),
+      msAdsSlotBottom: document.getElementById('msAdsSlotBottom').value.trim(),
+      msAdsSnippetTop: document.getElementById('msAdsSnippetTop').value,
+      msAdsSnippetInArticle: document.getElementById('msAdsSnippetInArticle').value,
+      msAdsSnippetBottom: document.getElementById('msAdsSnippetBottom').value,
+      msAdsUsmSrc: document.getElementById('msAdsUsmSrc').value.trim(),
+      affiliateProducts: document.getElementById('affiliateProducts').value,
+      thirdPartyAdEnabled: document.getElementById('thirdPartyAdEnabled').checked,
+      thirdPartyAdSrc: document.getElementById('thirdPartyAdSrc').value.trim(),
+      clarityEnabled: document.getElementById('clarityEnabled').checked,
+      clarityId: document.getElementById('clarityId').value.trim(),
+      gtmEnabled: document.getElementById('gtmEnabled').checked,
+      gtmId: document.getElementById('gtmId').value.trim()
+    };
+    await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+      body: JSON.stringify(payload)
+    });
+    const b = document.getElementById('adsSavedBadge');
+    b.hidden = false;
+    setTimeout(() => { b.hidden = true; }, 2500);
+  });
+  
+  // Save UI
+  document.getElementById('uiForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      siteTitle: document.getElementById('siteTitle').value.trim(),
+      siteTagline: document.getElementById('siteTagline').value.trim(),
+      defaultTheme: document.getElementById('defaultTheme').value,
+      defaultAccent: document.getElementById('defaultAccent').value,
+      bgMode: document.getElementById('bgMode').value,
+      customBgUrl: document.getElementById('customBgUrl').value.trim()
+    };
+    await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+      body: JSON.stringify(payload)
+    });
+    const b = document.getElementById('uiSavedBadge');
+    b.hidden = false;
+    setTimeout(() => { b.hidden = true; }, 2500);
+  });
+  
+  // Save AI Config
+  document.getElementById('aiConfigForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      aiProvider: document.getElementById('aiProvider').value,
+      aiApiKey: document.getElementById('aiApiKey').value.trim(),
+      aiModel: document.getElementById('aiModel').value,
+      ollamaUrl: document.getElementById('ollamaUrl').value.trim(),
+      ollamaModel: document.getElementById('ollamaModel').value.trim()
+    };
+    await fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+      body: JSON.stringify(payload)
+    });
+    const b = document.getElementById('aiSavedBadge');
+    b.hidden = false;
+    setTimeout(() => { b.hidden = true; }, 2500);
+  });
+  
+  // AI Generator Playground
+  document.getElementById('aiGenBtn').addEventListener('click', async () => {
+    const prompt = document.getElementById('aiPrompt').value.trim();
+    if (!prompt) return alert('Please enter a topic or prompt');
+    
+    const btn = document.getElementById('aiGenBtn');
+    const box = document.getElementById('aiResultBox');
+    const out = document.getElementById('aiResultText');
+    
+    btn.disabled = true;
+    btn.textContent = 'Thinking and generating article...';
+    box.hidden = false;
+    out.textContent = 'Generating content via AI... Please wait.';
+    
+    try {
+      const res = await fetch('/api/admin/ai/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+        body: JSON.stringify({ prompt })
+      });
+      const data = await res.json();
+      if (data.error) {
+        out.textContent = `Error: ${data.error}`;
+      } else {
+        out.textContent = data.text;
+      }
+    } catch (err) {
+      out.textContent = `Connection error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Generate Article with AI';
+    }
+  });
+  
+  document.getElementById('aiCopyBtn').addEventListener('click', () => {
+    const text = document.getElementById('aiResultText').textContent;
+    if (!text) return;
+    document.querySelector('.menu button[data-tab="tab-posts"]').click();
+    document.getElementById('postTitle').value = document.getElementById('aiPrompt').value.slice(0, 70);
+    document.getElementById('postContent').value = text;
+  });
+  
+  // Terminal
+  const termHistory = [];
+  let termHistIdx = -1;
+  const termInput = document.getElementById('termInput');
+  const termOutput = document.getElementById('termOutput');
+  
+  async function runTerminalCommand(cmd) {
+    if (!cmd) return;
+    termHistory.unshift(cmd);
+    termHistIdx = -1;
+    termOutput.textContent += `\n$ ${cmd}\n`;
+    termInput.value = '';
+    termOutput.scrollTop = termOutput.scrollHeight;
+    
+    try {
+      const res = await fetch('/api/admin/terminal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+        body: JSON.stringify({ cmd })
+      });
+      const data = await res.json();
+      if (data.stdout) termOutput.textContent += data.stdout;
+      if (data.stderr) termOutput.textContent += `[stderr]: ${data.stderr}\n`;
+      if (!data.stdout && !data.stderr) termOutput.textContent += `(Command finished with code ${data.code})\n`;
+    } catch (err) {
+      termOutput.textContent += `Error: ${err.message}\n`;
+    }
+    termOutput.scrollTop = termOutput.scrollHeight;
+  }
+  
+  termInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      runTerminalCommand(termInput.value.trim());
+    } else if (e.key === 'ArrowUp') {
+      if (termHistory.length && termHistIdx < termHistory.length - 1) {
+        termHistIdx++;
+        termInput.value = termHistory[termHistIdx];
+      }
+    } else if (e.key === 'ArrowDown') {
+      if (termHistIdx > 0) {
+        termHistIdx--;
+        termInput.value = termHistory[termHistIdx];
+      } else {
+        termHistIdx = -1;
+        termInput.value = '';
+      }
+    }
+  });
+  
+  document.querySelectorAll('.quick-btn').forEach(b => {
+    b.addEventListener('click', () => runTerminalCommand(b.dataset.cmd));
+  });
+  
+  // Crawler
+  document.getElementById('crawlForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = document.getElementById('crawlUrl').value.trim();
+    const mode = document.getElementById('crawlMode').value;
+    const maxPages = Number(document.getElementById('crawlMax').value) || 25;
+    
+    const box = document.getElementById('crawlStatusBox');
+    const logs = document.getElementById('crawlLogs');
+    const title = document.getElementById('crawlStatusTitle');
+    const btn = document.getElementById('crawlSubmitBtn');
+    
+    box.hidden = false;
+    btn.disabled = true;
+    title.textContent = `Crawling ${url}...`;
+    logs.textContent = `Connecting to ${url} with mode "${mode}"...\nFetching HTML and extracting text, links, metadata...`;
+    
+    try {
+      const res = await fetch('/api/admin/crawl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+        body: JSON.stringify({ url, mode, maxPages })
+      });
+      const data = await res.json();
+      
+      if (data.error) {
+        title.textContent = `Crawl Failed`;
+        logs.textContent += `\n\nError: ${data.error}`;
+      } else {
+        title.textContent = `✓ Crawl & Index Completed!`;
+        logs.textContent += `\n\nSuccess! Indexed ${data.indexedCount || 1} pages into Tukuk-OS!\nSample Titles:\n- ${(data.sampleTitles || []).join('\n- ')}\n\nYou can now search for these pages on Tukuk-OS!`;
+        loadStatus();
+      }
+    } catch (err) {
+      title.textContent = `Crawl Failed`;
+      logs.textContent += `\n\nConnection error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  
+  // Publish / edit Post (editingId set => PUT, else POST)
+  let editingId = null;
+  let allPosts = [];
+  function setEditChrome(on, slug) {
+    document.getElementById('postFormTitle').textContent = on ? '✏️ Edit Blog Article' : '📝 Publish New Blog Article';
+    document.getElementById('postSubmitBtn').textContent = on ? '💾 Save changes' : '🚀 Publish Article';
+    document.getElementById('postEditingBadge').hidden = !on;
+    if (on) document.getElementById('postEditingSlug').textContent = slug || '';
+  }
+  function toLocalInput(iso) {
+    if (!iso) return '';
+    const d = new Date(iso); if (isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  document.getElementById('postCancelEdit').addEventListener('click', (e) => {
+    e.preventDefault();
+    editingId = null;
+    document.getElementById('postForm').reset();
+    setEditChrome(false);
+  });
+  document.getElementById('postForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      title: document.getElementById('postTitle').value.trim(),
+      slug: document.getElementById('postSlug').value.trim(),
+      tags: document.getElementById('postTags').value.split(',').map(t => t.trim()).filter(Boolean),
+      content: document.getElementById('postContent').value.trim(),
+      status: document.getElementById('postStatus').value,
+      publishAt: document.getElementById('postSchedule').value || null
+    };
+    const res = await fetch(editingId ? `/api/admin/posts/${editingId}` : '/api/admin/posts', {
+      method: editingId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 401) return forceLogout();
+    if (!res.ok) { const err = await res.json().catch(() => ({})); alert(err.error || 'Save failed'); return; }
+    const wasEdit = Boolean(editingId);
+    editingId = null;
+    setEditChrome(false);
+    const b = document.getElementById('postSavedBadge');
+    b.textContent = wasEdit ? 'Article Updated!' : 'Article Published!';
+    b.hidden = false;
+    setTimeout(() => { b.hidden = true; }, 2500);
+    document.getElementById('postForm').reset();
+    loadPosts();
+  });
+
+  window.editPost = function(id) {
+    const p = allPosts.find((x) => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('postTitle').value = p.title || '';
+    document.getElementById('postSlug').value = p.slug || '';
+    document.getElementById('postTags').value = (p.tags || []).join(', ');
+    document.getElementById('postContent').value = p.content || '';
+    document.getElementById('postStatus').value = (p.status === 'draft') ? 'draft' : 'published';
+    document.getElementById('postSchedule').value = toLocalInput(p.publishAt);
+    setEditChrome(true, p.slug);
+    document.getElementById('postForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('postTitle').focus();
+  };
+
+  async function loadPosts() {
+    const box = document.getElementById('postsList');
+    try {
+      const res = await fetch('/api/admin/posts', { headers: { 'Authorization': `Bearer ${authToken}` } });
+      if (res.status === 401) return forceLogout();
+      const posts = await res.json();
+      allPosts = posts;
+      if (!posts.length) {
+        box.innerHTML = '<span style="color:var(--text-muted);">No posts found.</span>';
+        return;
+      }
+      box.innerHTML = posts.map(p => {
+        let badge = '';
+        if (p.status === 'draft') badge = ' <span style="font-size:.68rem; letter-spacing:.08em; color:#e0a34a; border:1px solid #e0a34a55; border-radius:20px; padding:1px 8px; vertical-align:middle;">DRAFT</span>';
+        else if (p.publishAt && new Date(p.publishAt) > new Date()) badge = ' <span style="font-size:.68rem; letter-spacing:.08em; color:var(--accent); border:1px solid var(--accent); border-radius:20px; padding:1px 8px; vertical-align:middle;">SCHEDULED</span>';
+        return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--panel-border);">
+          <div>
+            <strong>${p.title}</strong>${badge}
+            <div style="font-size:0.82rem; color:var(--text-muted);"><a href="/blog/${p.slug}" target="_blank" rel="noopener noreferrer">/blog/${p.slug}</a> &middot; ${new Date(p.createdAt).toLocaleDateString()}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" onclick="editPost('${p.id}')" style="font-size:0.8rem; padding:4px 10px;">Edit</button>
+            <button class="btn btn-secondary" onclick="deletePost('${p.id}')" style="font-size:0.8rem; padding:4px 10px; color:var(--danger);">Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    } catch {
+      box.innerHTML = '<span style="color:var(--danger);">Failed to load posts.</span>';
+    }
+  }
+  
+  window.deletePost = async function(id) {
+    if (!confirm('Are you sure you want to delete this post?')) return;
+    await fetch(`/api/admin/posts/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${authToken}` }
+    });
+    loadPosts();
+  };
+</script>
+</body>
+</html>

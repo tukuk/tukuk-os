@@ -1,0 +1,26 @@
+docs: correct the deploy note — the box reaches GitHub fine
+
+README §5 said, as of this morning, "STATUS: the VPS cannot reach GitHub, so git push
+alone deploys NOTHING". The conclusion was right at the time and the cause was wrong,
+and a wrong cause in a runbook is worse than no cause: it tells the next reader to fix
+the network. Measured today from the box — `github.com:22` connects,
+`ssh.github.com:443` connects, `https://api.github.com/` answers 200. What was broken
+was authentication: the deploy key and root's ssh config were both gone from
+/root/.ssh, and origin had been repointed at the handover bundle.
+
+Rewritten as the state now: read-only ed25519 key at /root/.ssh/tukuk_deploy
+registered on the repo, /root/.ssh/config selecting it for github.com with
+IdentitiesOnly, origin back at git@github.com with the bundle as a second remote
+named handover, and push refused by GitHub rather than by a local convention (the
+guard is server-side, so undoing it means deleting a key, which is the point).
+Records the incident the shape of things comes from — the nightly timer answering
+"Already up to date" for days while four commits waited on GitHub — and that
+ship-to-box.sh now probes which transport the box has instead of trusting this
+paragraph, restoring a temporarily repointed origin on its EXIT trap because a box
+left fetching a bundle is the failure being prevented.
+
+Also the note that a token-managed tunnel has no origin cert, since it cost a
+misleading error line today: `cloudflared tunnel list` fails with "Cannot determine
+default origin certificate path" on a box configured with CF_TUNNEL_TOKEN, and that
+says nothing about the tunnel — `systemctl is-active cloudflared` (active) and the
+public edge (200 through Cloudflare) are the reads that mean something.

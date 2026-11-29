@@ -1,0 +1,8 @@
+[Unit]
+Description=Watchdog Tukuk-OS — keep the search engine responsive
+After=tukuk-os.service meilisearch.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/tukuk-os
+ExecStart=/opt/tukuk-os/scripts/watchdog.sh

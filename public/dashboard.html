@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tukuk-OS Master Control Dashboard</title>
+<style>
+  :root { --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e6e9ef; --muted: #9aa3b2; --accent: #4c8dff; --success: #2ecc71; --danger: #e74c3c; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, sans-serif; padding: 24px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 1.8rem; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+  p.subtitle { color: var(--muted); margin-top: 0; margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .card .val { font-size: 1.4rem; font-weight: 700; }
+  .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  button { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 12px 18px; font-weight: 600; cursor: pointer; transition: opacity 0.2s, transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem; }
+  button:hover { opacity: 0.9; }
+  button:active { transform: scale(0.98); }
+  button.danger { background: var(--danger); }
+  button.success { background: var(--success); }
+  .terminal-box { background: #12151c; border: 1px solid var(--line); border-radius: 12px; padding: 16px; font-family: monospace; font-size: 0.85rem; height: 320px; overflow-y: auto; color: #a6accd; white-space: pre-wrap; margin-bottom: 16px; }
+  .term-input-row { display: flex; gap: 10px; }
+  input[type="text"] { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; color: var(--text); font-family: monospace; font-size: 0.9rem; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--success); }
+  .status-dot.offline { background: var(--danger); }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚡ Tukuk-OS Master Control Panel</h1>
+  <p class="subtitle">Manage server health, repair scripts, service restarts, and live diagnostics from one place.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>System Status</h3>
+      <div class="val" id="sys-status"><span class="status-dot"></span> Online</div>
+    </div>
+    <div class="card">
+      <h3>Uptime</h3>
+      <div class="val" id="sys-uptime">Loading...</div>
+    </div>
+    <div class="card">
+      <h3>Meilisearch</h3>
+      <div class="val" id="meili-status">Checking...</div>
+    </div>
+    <div class="card">
+      <h3>Memory Usage</h3>
+      <div class="val" id="sys-mem">Loading...</div>
+    </div>
+  </div>
+
+  <h2>One-Click Operations</h2>
+  <div class="actions">
+    <button onclick="runCommand('npm run repair')">🔧 Run Repair Script</button>
+    <button onclick="runCommand('sudo systemctl restart tukuk-os')">🔄 Restart Tukuk-OS</button>
+    <button onclick="runCommand('sudo systemctl restart tchat')">💬 Restart T Chat</button>
+    <button onclick="runCommand('sudo systemctl restart meilisearch')">🔍 Restart Meilisearch</button>
+    <button onclick="runCommand('bash scripts/backup.sh')">💾 Trigger Backup</button>
+    <button class="danger" onclick="runCommand('sudo systemctl restart cloudflared')">🌐 Restart Cloudflare Tunnel</button>
+  </div>
+
+  <h2>Live Terminal Console</h2>
+  <div class="terminal-box" id="terminal-output">Welcome to Tukuk-OS Master Terminal Console.
+Type a command below or click a quick action button above.
+</div>
+  <div class="term-input-row">
+    <input type="text" id="term-input" placeholder="Enter shell command (e.g., status, pm2, systemctl status tukuk-os)..." onkeydown="if(event.key==='Enter') executeCommand()">
+    <button onclick="executeCommand()">Run Command</button>
+  </div>
+</div>
+
+<script>
+async function fetchStatus() {
+  try {
+    const res = await fetch('/health');
+    const data = await res.json();
+    document.getElementById('sys-uptime').innerText = Math.round(data.uptimeSeconds / 60) + ' mins';
+    document.getElementById('meili-status').innerText = data.meilisearch;
+  } catch (e) {
+    document.getElementById('meili-status').innerText = 'Unreachable';
+  }
+}
+fetchStatus();
+setInterval(fetchStatus, 10000);
+
+async function runCommand(cmd) {
+  const out = document.getElementById('terminal-output');
+  out.innerText += `\n\n$ ${cmd}\nRunning...`;
+  out.scrollTop = out.scrollHeight;
+
+  try {
+    const res = await fetch('/api/admin/terminal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cmd })
+    });
+    const data = await res.json();
+    if (data.stderr) {
+      out.innerText += `\n[STDERR]:\n${data.stderr}`;
+    }
+    out.innerText += `\n[STDOUT]:\n${data.stdout || '(completed with no output)'}`;
+  } catch (err) {
+    out.innerText += `\n[ERROR]: ${err.message}`;
+  }
+  out.scrollTop = out.scrollHeight;
+}
+
+function executeCommand() {
+  const input = document.getElementById('term-input');
+  const cmd = input.value.trim();
+  if (!cmd) return;
+  input.value = '';
+  runCommand(cmd);
+}
+</script>
+</body>
+</html>

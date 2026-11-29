@@ -1,0 +1,42 @@
+chore(lang): switch the Disaster Complex to English copy
+
+Every reader-facing string in /bencana* is now English; only the URL
+slugs stay Malay, because they are live addresses.
+
+- src/bencana.js: header, cache/IPv6 comments, the category table
+  (bm -> en: 'Volcanoes', 'Hurricanes & Cyclones', ... ) with English
+  blurbs that double as the SEO copy of each category page, and the
+  error messages. geoLabel's compass letters become N/S/E/W (they were
+  the Malay U/S/T/B for Utara/Selatan/Timur/Barat).
+- src/server.js: the whole disaster shell — BENCANA_SECTIONS, nav, busy
+  page, hub, category and event pages — plus the routes and the sitemap
+  comments. BC_DATE_FMT moves from ms-MY to en-GB, and the heroSub of
+  the event page no longer pre-escapes the category name (*Doc escapes
+  it again, which printed &amp;#39;). Counts read
+  "${n} event${n === 1 ? '' : 's'}" like the rest of the file.
+- Data fixes found by the live render, not by the tests:
+  * EONET sends `geometry` (singular) with no created/updated on the
+    LIST endpoint as well as the detail one, so the hub and every
+    category table showed "1 Jan 1970" and empty locations. A shared
+    normaliseEvent() now feeds both endpoints, and bcDate() rejects a
+    null/unparseable date instead of printing the epoch.
+  * Four category ids (dustHazard, seaAndLakeIce, icebergs,
+    waterIssues) are not published by /api/v3/categories, and an
+    unknown category= makes EONET ignore the filter and return every
+    event. Left alone on purpose — remapping moves public URLs — but
+    recorded in a comment and pinned by the test.
+- public/index.html and public/os.html: the tiles still advertised the
+  complexes "in Malay"/"in Bahasa Melayu" and "14 World Bank
+  indicators"; both claims are now false, so the tiles and the footer
+  and APPS labels are English ("15", "hurricanes" instead of
+  "typhoons"). Ids and hrefs are untouched.
+- test/statistik-bencana.test.js: a disaster-copy guard (categories
+  translated, slugs and EONET ids frozen, en-GB formatter, no ms-MY,
+  bcDate epoch guard) and functional normaliseEvent assertions in
+  place of the two string pins the fix made stale.
+
+Gates: node --check on all three files; npm run lint exit 0; full suite
+444/443 -> 444/444 pass; live boot on :4177 rendered the hub, four
+category pages, an event page, the 404 and 503 branches and
+/sitemap-bencana.xml (913 <loc>) with zero 1 Jan 1970 cells, populated
+coordinates and no double-escaped entities.

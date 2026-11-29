@@ -1,0 +1,21 @@
+cloudflare-worker: commit the fallback worker lockfile Dependabot watches
+
+`.github/dependabot.yml` declares an npm ecosystem at `directory:
+"/cloudflare-worker/tukuk-fallback"`, weekly, and that directory had no lockfile — so the
+bot has nothing to resolve against and its PR job for that ecosystem cannot produce a
+version set. The rest of the project is tracked (package.json, wrangler.jsonc, src/,
+public/, test/, even its own .editorconfig and .prettierrc), so the missing file is an
+oversight and not a decision.
+
+`package-lock.json` as generated here: lockfileVersion 3, 109,697 bytes, 230 package
+entries, and its root `packages[""]` block lists exactly the five dependencies
+package.json declares (`@cloudflare/kv-asset-handler` in dependencies;
+`@cloudflare/vitest-pool-workers`, `typescript`, `vitest`, `wrangler` in devDependencies) —
+read and compared, which is the extent of what was verified: no `npm ci` was run in that
+directory, so the lock is proven consistent with the manifest, not proven installable.
+
+This adds a path production does not have yet, so the collision rule introduced in the
+previous commit applies to it directly:
+`ls /opt/tukuk-os/cloudflare-worker/tukuk-fallback/package-lock.json` on the server says
+No such file or directory, i.e. `git merge --ff-only` is creating it, not overwriting one.
+scripts/ship-to-box.sh does the same diff independently before it lets a ship through.

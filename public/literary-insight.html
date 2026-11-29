@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wawasan Kesusasteraan & Analisis Bahasa — Tukuk-OS</title>
+<meta name="description" content="Khazanah puisi, pantun klasik, cerpen dan mutiara kata sastera Nusantara berserta analisis stilistik, rima, dan makna tersirat.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="theme-color" content="#4c8dff">
+<link rel="stylesheet" href="/static-pages.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<style>
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
+  .lit-card {
+    background: var(--panel, #171a21);
+    border: 1px solid var(--line, #262b36);
+    border-radius: 16px;
+    padding: 28px;
+    margin: 20px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  .quote-box {
+    border-left: 4px solid var(--accent, #4c8dff);
+    background: rgba(76,141,255,0.06);
+    padding: 20px 24px;
+    border-radius: 0 12px 12px 0;
+    margin: 18px 0;
+  }
+  .quote-text {
+    font-size: 1.25rem;
+    font-family: Georgia, serif;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--text, #e6e9ef);
+  }
+  .quote-author {
+    margin-top: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent, #4c8dff);
+  }
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .analysis-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line, #262b36);
+    padding: 14px 18px;
+    border-radius: 10px;
+  }
+  .analysis-item h4 {
+    margin: 0 0 6px 0;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted, #9aa3b2);
+  }
+  .analysis-item p { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+  .btn-jana {
+    background: var(--accent, #4c8dff);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-jana:hover { filter: brightness(1.15); transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>📖 Wawasan Kesusasteraan Melayu</h1>
+  <p class="updated">Penerokaan seni bahasa, estetika puisi, pantun & falsafah hidup &middot; Tukuk-OS</p>
+  <nav>
+    <a href="/">Laman Utama</a>
+    <a href="/science-experiment.html">Eksperimen Sains</a>
+    <a href="/literary-insight.html" class="active">Wawasan Sastera</a>
+    <a href="/hypothesis-generator.html">Jana Hipotesis</a>
+    <a href="/blog">Blog</a>
+    <a href="/about">Perihal</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="lit-card">
+    <p>Terokai petikan sastera bermutu tinggi daripada sasterawan terbilang, lengkap dengan kupasan gaya bahasa dan falsafah pemikiran.</p>
+    <button class="btn-jana" onclick="janaKarya()">✨ Selami Karya Baharu</button>
+
+    <div class="quote-box">
+      <div class="quote-text" id="quote-text">"Budi bahasa amalan murni, hidup sepakat membawa berkat; jika hilang pedoman diri, bagai bahtera karam di selat."</div>
+      <div class="quote-author" id="quote-source">— Pantun Warisan Alam Melayu</div>
+    </div>
+
+    <div class="analysis-grid">
+      <div class="analysis-item">
+        <h4>🎭 Tema & Falsafah</h4>
+        <p id="ana-tema">Pentingnya keharmonian adab dan keteguhan prinsip moral dalam masyarakat.</p>
+      </div>
+      <div class="analysis-item">
+        <h4>🖋️ Unsur Retorik & Stilistik</h4>
+        <p id="ana-retorik">Simile (bagai bahtera karam) dan perulangan rima hujung terikat (a-b-a-b).</p>
+      </div>
+      <div class="analysis-item">
+        <h4>💡 Pengajaran Hidup</h4>
+        <p id="ana-pesan">Kemajuan lahiriah tanpa kemudi akhlak akan membawa kepada kejatuhan tamadun peribadi.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  Tukuk-OS &middot; Pemeliharaan Warisan Digital & Sastera
+</footer>
+
+<script>
+const corpus = [
+  {
+    text: "Yang kurik itu kundi, yang merah itu saga; Yang baik itu budi, yang indah itu bahasa.",
+    source: "Pantun Klasik Melayu",
+    tema: "Ketinggian martabat budi pekerti berbanding rupa luaran fizikal.",
+    retorik: "Asonansi vokal 'i' dan 'a', anafora berirama berserta lambang alam (kundi, saga).",
+    pesan: "Budi dan kesantunan bahasa adalah nilai abadi insan yang tidak luput dek zaman."
+  },
+  {
+    text: "Hidup ini bagai pohon rimbun di tengah padang; tempat musafir berteduh lalu menyambung langkah berjuang.",
+    source: "A. Samad Said (Sasterawan Negara)",
+    tema: "Peranan insan dalam memberi khidmat dan kebajikan kepada masyarakat.",
+    retorik: "Metafora pohon rimbun menggambarkan naungan perlindungan dan empati kemanusiaan.",
+    pesan: "Kebermaknaan hidup diukur daripada sejauh mana kita memberi manfaat kepada mereka yang memerlukan."
+  },
+  {
+    text: "Jika bayang condong ke barat, matahari kian meninggi; jangan dipersia masa yang sarat, sebelum datang malam yang sunyi.",
+    source: "Syair Nasihat Waktu (1956)",
+    tema: "Peringatan hakikat peralihan masa dan usia muda manusia.",
+    retorik: "Personifikasi masa dan simbolik malam sunyi sebagai pengakhiran tempoh hayat.",
+    pesan: "Manfaatkan kekuatan kudrat semasa muda untuk menimba ilmu dan menabur bakti."
+  },
+  {
+    text: "Bahasa Jiwa Bangsa; bila hilang martabat lidah ibunda, maka lunturlah jati diri segenap bangsa.",
+    source: "Usman Awang (Tongkat Warrant)",
+    tema: "Kedaulatan bahasa kebangsaan sebagai pasak maruah dan maruah peradaban.",
+    retorik: "Aforisme padat bertenaga dengan tautan identiti budaya dan kedaulatan tanah air.",
+    pesan: "Memperkasa bahasa kebangsaan adalah tanggungjawab patriotik setiap warganegara."
+  }
+];
+
+function janaKarya() {
+  const item = corpus[Math.floor(Math.random() * corpus.length)];
+  document.getElementById('quote-text').textContent = `"${item.text}"`;
+  document.getElementById('quote-source').textContent = `— ${item.source}`;
+  document.getElementById('ana-tema').textContent = item.tema;
+  document.getElementById('ana-retorik').textContent = item.retorik;
+  document.getElementById('ana-pesan').textContent = item.pesan;
+}
+</script>
+</body>
+</html>

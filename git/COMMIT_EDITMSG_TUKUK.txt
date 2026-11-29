@@ -1,0 +1,26 @@
+feat(indeks): hub kluster geo masuk indeks carian sendiri + kunci route mutasi
+
+Indeks `halaman_web` diisi crawler: ±32k dokumen berita luar tetapi hanya 97
+dokumen tukuk.org (post blog). 610 kluster geo kami — termasuk halaman hub
+yang menyatakan "California is divided into 58 counties" — tiada dalam indeks
+sama sekali, jadi /ask menjawab "I do not know" untuk soalan yang halaman kami
+sendiri jawab, dan /search "california counties" memulangkan artikel berita
+kebakaran.
+
+- src/cluster-index.js: bina SATU dokumen hub per kluster terus daripada data
+  yang sudah dimuat (tiada HTTP/crawler) — intro + jumlah + tally mengikut
+  negara/wilayah + senarai nama (had 400 nama, kluster besar dipotong dengan
+  notifikasi). id = sha256('geo-hub:'+base) → idempotent; hash sentinel +
+  kiraan `type = cluster` membolehkan boot seterusnya MELANGKAU kerja indeks
+  bila data belum berubah.
+- src/server.js: geoCfg() dan geoSitemap() kini daftar cfg/mod ikut base;
+  geoClusters() menggabungkan keduanya untuk masa boot (610 kluster, 0 hilang).
+- index.js: tolak dokumen hub 8s selepas boot — sejajar dengan pra-pemanasan
+  lain, non-blocking, gagal senyap bila Meilisearch roboh.
+- Keselamatan: route mutasi (/crawl*, /documents, /settings) fail-terbuka
+  apabila API_KEY kosong — sesiapa boleh menyuntik atau mengosongkan indeks.
+  scripts/setup-all.sh kini menjana API_KEY ke .env bila tiada (mengikut
+  corak MEILI_MASTER_KEY); deploy/env.defaults mendokumentasikannya.
+
+Ujian: test/cluster-index.test.js (8 kes) — registri, bentuk dokumen,
+idempoten, langkau bila data sama, jalan roboh. lint OK, 430/430 ujian lulus.

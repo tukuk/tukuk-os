@@ -1,0 +1,5 @@
+# ads.txt — tukuk.org authorized sellers.
+# Publisher pub-2797331455354322 is the AdSense/AdMob account of record for tukuk.org, held by
+# tukuk.co@gmail.com (business domain tukuk.org verified in the AdSense account; Customer ID
+# 5990814777). The previous line pointed at a retired personal account and was removed 2026-11-01.
+google.com, pub-2797331455354322, DIRECT, f08c47fec0942fa0

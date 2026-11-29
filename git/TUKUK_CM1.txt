@@ -1,0 +1,27 @@
+themes: open the Themes & Wallpapers picker, which had markup but no code
+
+The header button on `/` and `/cari` did nothing at all. The dialog markup
+(#themeModal), its CSS (.theme-box/.theme-opt-btn/.bg-opt-btn/.tk-dot, and the
+body[data-bg] aurora/stars/matrix/ocean/custom rules in /theme.css) and the theme
+controller were all already in place — nothing ever bound the button, so the whole
+picker (theme choice, accent colour, live wallpaper, custom wallpaper URL) was dead
+weight shipped to every visitor.
+
+Wiring goes one layer down instead of duplicating state: every write goes through
+window.tkTheme, the module that already owns tk-theme/tk-accent/tk-bg/tk-custom-bg
+and the <html data-*> / <body data-bg> attributes, so the header dots, localStorage
+and the document attributes cannot drift apart. theme.js gains setTheme/getTheme/
+getAccent, the three things the picker needs that only the internal apply() knew
+about; the bg/accent setters were already exported.
+
+Dialog behaviour, since it traps focus inside a search page: Escape and the backdrop
+close it, Tab is kept inside the dialog while it is open, focus returns to the button
+that opened it, and the option buttons carry aria-pressed so "which one is on" is
+announced and not only coloured. The custom URL is validated to ^https?:// before it
+is stored — the value is interpolated straight into url(...) on <html>, so a
+javascript:/data: URL there is an injection path, not a cosmetic problem.
+
+The same sweep closed two escaping holes in generated markup: chat answer sources
+inserted s.url/s.title raw into href, which let a source title break out of the
+attribute, and every target="_blank" anchor in admin.html and in the result cards
+had no rel="noopener noreferrer".

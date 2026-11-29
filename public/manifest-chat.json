@@ -1,0 +1,18 @@
+{
+  "id": "/apps/chat",
+  "name": "T Chat — Tukuk Messenger",
+  "short_name": "T Chat",
+  "description": "Sembeng sebenar dalam pelayar — tiada e-mel, tiada app, panggilan suara & video.",
+  "start_url": "/apps/chat",
+  "scope": "/apps/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#0b1118",
+  "theme_color": "#111823",
+  "icons": [
+    { "src": "/icons/apps/chat.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "categories": ["social", "communication"],
+  "lang": "ms",
+  "dir": "ltr"
+}

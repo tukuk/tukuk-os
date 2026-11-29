@@ -1,0 +1,42 @@
+deploy: write down how code actually reaches the VPS, with the checks the hand version skipped
+
+The box cannot fetch from GitHub. Its deploy key is gone from /root/.ssh (`ssh -T -i
+/root/.ssh/tukuk_deploy git@github.com` answers "Identity file … not accessible"), so
+`origin` inside /opt/tukuk-os is a git BUNDLE on the box's own disk —
+/home/tukuk/handover/code/tukuk-os-v2-main.bundle — which the nightly tukuk-update.timer
+fetches and merges with --ff-only as root. Today four commits went to production by
+rebuilding and re-copying that file by hand, out of spells scattered through
+.artifacts/*.sh. This is that procedure written down once, with the steps the hand
+version was skipping.
+
+Measured, not assumed:
+  * the bundle is ~40 MB of full history. The last two ships merged c9ed781 → 3da96fe in
+    9 s and 3da96fe → 042d2f9 in 7 s, and both left a record in data/update-status.json
+    that /health publishes (src/update-status.js). So the script reads that record back
+    instead of trusting a journal grep alone: HEAD equality proves the merge, the record
+    proves the service restarted onto it. It is a WARNING and not a death because the
+    nightly timer can legitimately overtake the record minutes after a ship.
+  * tukuk-update.service once answered "Already up to date" with four commits waiting,
+    because origin was still the old bundle. A deploy that reports success and changed
+    nothing is the failure mode this file exists to remove, so the byte count is compared
+    at the far end and `git bundle verify` runs INSIDE /opt/tukuk-os before the previous
+    bundle is rotated (.pre-<sha>, kept rather than deleted) — and the run is not believed
+    until the box reports the shipped sha.
+  * merge --ff-only refuses the whole update when a path the commit ADDS already exists
+    on the box untracked, and the timer dies with it silently. The pre-flight now diffs
+    against the box's own HEAD instead of `main@{1}` — which is empty the day after a
+    commit, i.e. exactly when the check matters — and uses --untracked-files=all, because
+    the default collapses a directory to "?? build/" and a directory name matches none of
+    the file paths being added.
+  * re-running at an already-live sha says so and exits 0, rather than starting a unit
+    that logs "Already up to date" (no sha in it) and then failing its own assertion.
+  * the sudo password is /home/tukuk/.ssh/initial-password.txt, 0600, read BY THE REMOTE
+    shell and piped into `sudo -S`: never an argument here or there, never printed, never
+    on this machine. The first draft held it in `PW=$(cat …)` inside the ssh string, and
+    scripts/check-shell-vars.js flagged `$PW read at line 141` before anything shipped —
+    the suite scans every set -u script under scripts/ for exactly that, so a variable
+    that only exists on the far side is a bug the repo already detects. One helper now.
+
+test/ship-to-box.test.js (8) pins the ordering — push before bundle, verify before swap,
+no-op before start — and the refusals. 18/18 with deploy-scripts-variables, which now
+covers this file too because it walks every set -u script under scripts/.

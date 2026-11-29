@@ -1,0 +1,39 @@
+fix(sw): repair the broken service worker; the static assets speak English
+
+The gate for this language batch caught a real outage-level bug.
+
+Bug + guard (from `node --check public/sw.js`):
+- public/sw.js line 51 had an unbalanced bracket —
+  `if (x.get('accept') || '').includes(...)) return;` — so the file never
+  parsed and the service worker has never installed: no offline cache, no
+  T Chat push. One parenthesis fixes it.
+- scripts/lint.js never looked at public/, templates/, desktop/ or
+  cloudflare-worker/, which is how that survived. node --check now runs
+  over them too (728 -> 738 files) and the inline-script/scope pass also
+  covers templates/*.html (744 -> 775 targets). lint's own output is
+  English now that the file is touched.
+
+Language (site-facing copy; no URL or identifier moved):
+- public/sms.html: the whole admin console — gate card, device/pairing,
+  send form, inbox and the runtime strings (status pill, outbox counts,
+  send feedback). `<html lang="ms">` -> `lang="en"`.
+- public/player.js: the mini-player's button titles/aria-labels, its
+  subtitle line ("Radio . live broadcast", "30s preview", "Press > to
+  resume playback") and its comments.
+- public/sw.js: comments + the generic push body -> "You have a new
+  message."
+- templates/map.html: buttons (Search/Street/Satellite/Dark/Terrain/Me/
+  Random/Share/Measure), the status bar, popups, toasts and every say()
+  message, plus the destination blurbs ("Highest mountain", "Kuta Beach",
+  "Leaning Tower"). Nominatim's `accept-language=en,ms` is untouched.
+- src/publish.js: the injected leaderboard widget — "Name for the global
+  leaderboard?", "No scores yet. Be the first!", "The leaderboard is
+  offline."
+- worker/index.js: the maintenance page visitors see during an outage, the
+  API error message and the log lines. `index: "halaman_web"` is the live
+  Meilisearch index name, so it stays — a comment now says so.
+
+Gates: node --check on every touched .js; npm run lint exit 0 with the
+wider roots; full suite 444/444; a live boot on :4178 served /sms, /sw.js
+and /player.js with the English strings, and /games, /games/timer and
+/games/dice still render 200 through the template pipeline.

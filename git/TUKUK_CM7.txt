@@ -1,0 +1,19 @@
+deploy: refuse to ship a branch that is behind origin/main
+
+scripts/ship-to-box.sh compared one direction only: commits this laptop has that GitHub
+does not. The other direction is the one that loses work permanently, and this repo has
+the shape for it — README §12 documents a GitHub Actions workflow whose bot commits back
+to `main` (satu-kata), and the box cannot see GitHub at all, because its `origin` is the
+bundle this script writes. A bundle built from a branch that never pulled such a commit
+simply does not contain it; `merge --ff-only` on the box is perfectly happy; and
+production silently stops matching the repository with nobody holding an error to read.
+
+The push would fail first (non-fast-forward), but "push failed; nothing was shipped" is a
+git message rather than an explanation of a permanent loss. Behind-ness is now counted up
+front and named for what it is — "those commits never reach the box (the bundle is all it
+can fetch)" — with the `git pull --rebase` to run.
+
+Measured on the current state before shipping: local main, origin/main and the box are all
+b738fac, 0 commits each way, so the guard is inert today. That is the point of writing it
+down before it is needed. Assertion added to the existing ordering test; 19/19 with
+deploy-scripts-variables, which walks this script for unbound reads.

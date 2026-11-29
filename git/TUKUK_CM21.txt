@@ -1,0 +1,26 @@
+test: the sudo-password grep has to stop finding its own file
+
+The server found this, not the laptop. Full suite at ec826a3: 920 tests, 919 pass, one
+failure — `not ok 784 - the scratch file with a hardcoded sudo password is out of the repo
+root`, actual value `['test/repo-ignore-hygiene.test.js']`. The assertion asks whether any
+tracked file pipes a password into `sudo -S`, and the only tracked file containing that
+literal string is the test that asks the question, in its own comment and its own search
+pattern.
+
+Why it looked green locally first: `git grep` without `--no-index` searches tracked files
+only, and when that assertion was written and run twice this file was still untracked
+(`?? test/repo-ignore-hygiene.test.js` in status). So the search set was empty for a reason
+that had nothing to do with the invariant — the same "success without looking" the previous
+commit was about, and the same reason the runbook rule says to test on the server: the
+server is the one checkout where this file is tracked, so it is the only place this test
+exists in its real configuration.
+
+Fix: `gitGrep(pattern, skip)` appends `:(exclude)` pathspecs, the call excludes this file,
+and the helper's docblock records the self-hit so the next person does not "restore" the
+one-argument form. Re-verified after the change, with this file now tracked: `git grep -l
+-e 'echo 1 | sudo -S'` names exactly one file — this one — so what the assertion checks is
+an empty remainder reached by exclusion, not by luck. 10/10 in this file.
+
+Nothing about the password itself changed: tmp-survey.sh still lives under the ignored
+.artifacts/, and the box still reads its sudo password from a 0600 file on the box, which
+scripts/ship-to-box.sh pipes into `sudo -S` rather than naming it.

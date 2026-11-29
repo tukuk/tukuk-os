@@ -1,0 +1,21 @@
+docs(deploy): record what actually shipped — the VPS cannot pull from GitHub
+
+README §5#4 told the next reader "commit + push from the dev machine → VPS self-pulls".
+That has not been true since the box's read-only deploy key disappeared:
+
+  sudo ssh -T -i /root/.ssh/tukuk_deploy git@github.com  → "Identity file … not accessible"
+  git config --get --file /opt/tukuk-os/.git/config remote.origin.url
+                                        → /home/tukuk/handover/code/tukuk-os-v2-main.bundle
+
+so the nightly timer merges from a FILE on the box's own disk. A push to GitHub therefore
+deploys nothing until a bundle is shipped from a laptop, and anything committed straight
+to GitHub — an Actions bot commit, a push from a machine that never shipped — stays
+invisible to production until the next ship. That is the difference between a repo and a
+site, and it was written nowhere.
+
+The section now states it, names `bash scripts/ship-to-box.sh` as the actual workflow
+(with what the script refuses to believe), and gives the one-time repair: restore a
+deploy key at /root/.ssh/tukuk_deploy, register it read-only, then
+`git -C /opt/tukuk-os remote set-url origin git@github.com:fevian448/tukuk-os-v2.git` —
+the same instruction scripts/rebuild-from-offsite.sh already prints when it finds a bundle
+remote. Documentation only, kept out of the shipped-code commit per the repo's convention.

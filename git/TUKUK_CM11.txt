@@ -1,0 +1,21 @@
+deploy: --no-deploy says what the fallback does not carry over
+
+ship-to-box.sh grew a second transport and one of its guarantees quietly became a
+lie on that path. "--no-deploy: staged only" was honest when origin pointed at the
+bundle, but the degraded path now restores origin on its EXIT trap — so with
+--no-deploy the bundle lands on the disk, nothing points at it any more, and
+"deploy it later from what you staged" is not a thing that exists. Half-handed
+rescues become mysteries about why the box never updated, so the message is
+per-transport now: on the GitHub path it names the timer (~04:30) and the
+immediate unit start; on the bundle path it says the restore is happening, prints
+the two commands that finish the job, and says why the URL has to go back after.
+
+test/ship-to-box.test.js: 13 -> 14 tests, pinning the announced restore, the
+manual continuation and the reason for it. The unit-start anchor needed no change:
+the new advice text says `sudo systemctl start …` while the assertion matches the
+real `rootcmd "systemctl start tukuk-update.service"` invocation — the distinction
+that caught a false match when that anchor was loose.
+
+bash -n clean; 24/24 across ship-to-box + deploy-scripts-variables here. Followed
+by a deliberate run of the fallback path with the deploy key held aside, because a
+rescue path that has never actually run is a story, not a capability.

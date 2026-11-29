@@ -1,0 +1,51 @@
+chore(lang): the boot path, operator logs and API error texts speak English
+
+Site copy was English, but everything an operator reads was still Malay: the
+systemd journal of tukuk-os.service, `npm run build`, the CLI wrapper, and the
+Error messages that feed /health and the admin error log. A log line that has
+to be translated in your head at 3am is a bug, so this is pass b3 — part one
+(runtime strings), with the scripts/ console output and the test names to
+follow in separate commits.
+
+Runtime strings:
+- index.js — every boot/shutdown log: [meili] connected + index ready,
+  [blog-index]/[cluster-index] "… are searchable", "[tukuk-os] WARNING:",
+  [news] "105 RSS items ready", the APOD timer line, "background work disabled
+  (NASA_AUTO!=1)" and "received SIGTERM, shutting down gracefully…". The
+  journal is now readable top to bottom; the comments in this small file went
+  English with it.
+- src/udara.js — 7 throw sites: 'no us_aqi for …', 'every city failed', 'the
+  daily CO2 file could not be read', 'ppm field not found', 'no annual means',
+  'no series', 'series too short'.
+- src/nasa.js — 'invalid NeoWs payload', 'invalid ISS payload', 'the archive
+  returned no rows', and the NASA_DEBUG attempt trace ('not valid').
+- src/meili.js — the index-provisioning log pair ("created + settings applied"
+  / "could not provision the real index (…) — the mock fallback is active").
+- src/hidup.js 'taxon not found: …', src/seni.js 'no objectIDs',
+  src/wang.js 'no rates', src/net.js "monitor active (every Ns)".
+- src/to-english.js and src/seed-articles-v2.js — the seeding/audit output.
+- bin/tukuk-os.js — "failed to launch: …" plus its docblock.
+- package.json — `npm run build` now prints "no build step — static assets are
+  served directly".
+
+Tooling (coupled pair — one change or the gate goes blind):
+- scripts/lint-inline.js printed 'BERSIH — tiada pemboleh ubah gantung' and
+  scripts/lint.js:69 tested that output with /^BERSIH/. The message is now
+  'CLEAN — no dangling variables' and the matcher is /^CLEAN/; translating one
+  side alone would have made lint either swallow real findings or always print
+  the scope line. The usage string ("Use: node scripts/lint-inline.js …") and
+  the whole comment block came along too, since that text is what a contributor
+  reads when the check fails.
+
+Deliberately unchanged: the Malay FAQ lines in src/cluster-index.js faqLines
+(kept by decision — they answer Malay askers, and Meili has no stemming), the
+ms:/id: arms of the src/lang.js phrase tables, src/builder-gen.js GAME_HINTS
+keyword rows, and every URL slug / route token (/cari, /cuaca, /negara, /kota,
+/gempa/penjelasan, /wang/tukar/, 'kota' as the cuacaCityHandler mode).
+
+Gates: package.json re-parsed and `npm run build` executed; node --check on all
+13 touched JS files; `npm run lint` exit 0 (779 files in scope, 742 .js syntax)
+which is the proof the BERSIH→CLEAN pair stayed in step; full suite 444/444;
+live boot on :4181 — the journal came out in English end to end and /cari
+returned 200 (Meilisearch is not running on this box, so the WARNING +
+fallback-only lines are the expected degraded path).

@@ -1,0 +1,184 @@
+{
+  "name": "tukuk-os",
+  "version": "2.1.0",
+  "description": "Tukuk-OS - enjin carian web berterasaskan Meilisearch + desktop app",
+  "main": "index.js",
+  "bin": {
+    "tukuk-os": "bin/tukuk-os.js"
+  },
+  "scripts": {
+    "start": "bash scripts/tukuk.sh dev",
+    "dev": "node index.js",
+    "mcp": "node mcp/server.js",
+    "postinstall": "bash scripts/pull-before-install.sh || true; bash scripts/setup-all.sh --from-npm || true",
+    "setup": "bash scripts/setup-all.sh",
+    "rebuild": "sudo bash scripts/rebuild-from-offsite.sh",
+    "usb": "sudo bash scripts/install-from-usb.sh",
+    "update": "bash scripts/tukuk.sh update",
+    "repair": "bash scripts/tukuk.sh repair",
+    "build": "node -e \"console.log('no build step — static assets are served directly')\"",
+    "pages:build": "node scripts/build-pages.js",
+    "lint": "node scripts/lint.js",
+    "meili": "meilisearch --db-path ./meili_data --master-key $(grep '^MEILI_MASTER_KEY=' ~/.config/tukuk-os/env | cut -d= -f2-) --http-addr 127.0.0.1:7700",
+    "test": "node --test test/*.test.js",
+    "desktop": "electron desktop/main.js",
+    "desktop:dev": "electron desktop/main.js --dev",
+    "desktop:no-sandbox": "electron desktop/main.js --no-sandbox",
+    "dist": "npm run dist:win && npm run dist:mac && npm run dist:linux",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac --x64 --arm64",
+    "dist:linux": "electron-builder --linux --x64 --arm64",
+    "dist:dir": "electron-builder --dir"
+  },
+  "keywords": [
+    "search",
+    "meilisearch",
+    "crawler",
+    "electron",
+    "desktop"
+  ],
+  "author": {
+    "name": "Tukuk-OS",
+    "email": "contact@tukuk.org"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.1",
+    "@simplewebauthn/server": "^14.0.3",
+    "axios": "^1.20.0",
+    "cheerio": "^1.2.0",
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "lts": "^2.0.0",
+    "meilisearch": "^0.62.0",
+    "nvm": "^0.0.4",
+    "openmeteo": "^1.2.3",
+    "satellite.js": "^7.1.0",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "electron": "^42.11.18",
+    "electron-builder": "^24.13.3",
+    "sharp": "^0.35.5"
+  },
+  "build": {
+    "appId": "org.tukuk.os",
+    "productName": "Tukuk-OS",
+    "copyright": "Copyright © 2026 Tukuk-OS",
+    "extraMetadata": {
+      "main": "desktop/main.js"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Tukuk-OS",
+      "runAfterFinish": true
+    },
+    "dmg": {
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "mac": {
+      "type": "distribution",
+      "asar": true,
+      "mergeASARs": true,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "entitlements": null,
+      "entitlementsInherit": null
+    },
+    "win": {
+      "artifactName": "Tukuk-OS-Setup-${version}-${arch}.${ext}",
+      "verifyUpdateCodeSignature": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "artifactName": "Tukuk-OS-${version}-${arch}.${ext}",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "rpm",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "files": [
+      "index.js",
+      "desktop/**/*",
+      "src/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "extraResources": [],
+    "asar": true,
+    "compression": "maximum",
+    "nodeGypRebuild": false
+  },
+  "publish": {
+    "provider": "github",
+    "releaseType": "release"
+  },
+  "homepage": "https://tukuk.org",
+  "maintainers": [
+    {
+      "name": "Tukuk-OS",
+      "email": "contact@tukuk.org"
+    }
+  ]
+}

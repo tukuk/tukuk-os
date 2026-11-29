@@ -1,0 +1,29 @@
+deploy: an ignored path on the box gets overwritten, not defended
+
+Third case of the same probe method, and it changes what the previous two commits mean.
+Two clones off one seed: the receiver's `.gitignore` (committed, so arrived with the
+checkout) names `boxlocal/`, the receiver then holds `boxlocal/thing.yaml` untracked, and a
+later commit adds that exact path with `git add -f`. `git merge --ff-only` does NOT refuse —
+rc=0, Fast-forward, `git status --porcelain --untracked-files=all` had listed nothing
+beforehand, and after the merge the box's copy reads "upstream content" and is tracked.
+
+So the three states are, all measured:
+  • path tracked on the receiver and modified there → refuse (rc=1, "local changes … would
+    be overwritten by merge");
+  • path untracked, not ignored, on the receiver → refuse (rc=1, "untracked working tree
+    files would be overwritten by merge");
+  • path untracked AND ignored on the receiver → succeed, and the box's file is replaced.
+
+That asymmetry is the first thing to have shown up on the real box already: after the
+`.gitignore` rule shipped in aa9191b, `git status --porcelain --untracked-files=all` on
+/opt/tukuk-os went from the three `?? etc-netplan-reference/*.yaml` lines to printing
+nothing — the files are untouched on disk, they just stopped being visible, which is also
+why scripts/ship-to-box.sh's collision pre-check can no longer see them. The check is
+unchanged and still catches every untracked-not-ignored collision; what it now leans on is
+the other half, so both files say so: the script's comment carries the numbers,
+`.gitignore` names the trade (ignoring buys "unstageable here", not "protected there"), and
+test/repo-ignore-hygiene.test.js keeps asserting those paths are not tracked in this repo,
+which is the only remaining defence once a name is ignored.
+
+Comments and prose only — `bash -n` clean, and the three deploy test files re-run together:
+33/33.

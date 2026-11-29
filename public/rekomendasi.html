@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendations &mdash; Products &amp; Services Picks by Tukuk</title>
+<meta name="description" content="The products and services we recommend for developers & users — hosting, domains, VPN, VPS and gear. Contains affiliate links.">
+<link rel="canonical" href="https://tukuk.org/rekomendasi">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tukuk-OS">
+<meta property="og:title" content="Recommendations — Products & Services Picks by Tukuk">
+<meta property="og:description" content="The products and services we recommend for developers & users.">
+<meta property="og:url" content="https://tukuk.org/rekomendasi">
+<meta property="og:image" content="https://tukuk.org/og.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Recommendations — Tukuk-OS">
+<meta name="twitter:description" content="Curated products and services for developers & users.">
+<meta name="twitter:image" content="https://tukuk.org/og.png">
+
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#4c8dff">
+<link rel="stylesheet" href="/static-pages.css">
+<style>
+  .wrap { max-width:900px; }
+  .disclosure { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:10px; padding:14px 16px; margin:20px 0; font-size:.92rem; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; margin:18px 0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px;
+    display:flex; flex-direction:column; gap:8px; transition:border-color .2s, transform .2s; }
+  .card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .card h3 { margin:0; font-size:1.12rem; color:var(--text); }
+  .card .blurb { color:var(--muted); font-size:.92rem; flex:1; }
+  .price { align-self:flex-start; font-size:.8rem; font-weight:600; color:var(--accent);
+    background:rgba(76,141,255,.12); border:1px solid rgba(76,141,255,.3); border-radius:999px; padding:3px 10px; }
+  .cta { display:inline-block; text-align:center; margin-top:6px; padding:10px 16px; border-radius:8px;
+    background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+  .cta:hover { filter:brightness(1.08); text-decoration:none; color:#fff; }
+  .empty { color:var(--muted); padding:30px 0; text-align:center; }
+</style>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<script src="/adsense-loader.js" defer></script>
+</head>
+<body>
+<header class="wrap">
+  <h1>Recommendations</h1>
+  <p class="updated">Curated products &amp; services for developers and users &middot; tukuk.org</p>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/wiki">Wiki</a>
+    <a href="/play">Games</a>
+    <a href="/os">Tukuk OS</a>
+    <a href="/blog">Blog</a>
+    <a href="/docs">Docs</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/contact">Contact</a>
+    <span class="theme-tools">
+      <button type="button" id="theme-toggle" class="tk-btn" aria-label="Colour theme">◐</button>
+      <span class="tk-accents" role="group" aria-label="Accent colour">
+        <button type="button" data-accent-set="blue" class="tk-dot" aria-label="Blue"></button>
+        <button type="button" data-accent-set="green" class="tk-dot" aria-label="Green"></button>
+        <button type="button" data-accent-set="violet" class="tk-dot" aria-label="Violet"></button>
+        <button type="button" data-accent-set="amber" class="tk-dot" aria-label="Amber"></button>
+        <button type="button" data-accent-set="rose" class="tk-dot" aria-label="Rose"></button>
+      </span>
+    </span>
+  </nav>
+</header>
+<main class="wrap">
+  <p>We use a lot of digital tools to build Tukuk. This is the list of products &amp; services we
+     recommend — hosting, domains, VPN, VPS and work gear. All chosen from daily use,
+     not advertising.</p>
+
+  <h2>How a product gets on this page</h2>
+  <p>Nothing here is paid placement. A tool appears after it has run a real part of Tukuk's own
+     workload for at least a month — a VPS that has hosted the origin, a domain registrar that has
+     moved a nameserver, a keyboard that has survived daily typing. Price matters, but only after
+     reliability: a cheap service that loses data costs more than an expensive one that does not.
+     We list the plan we actually use, the price we actually paid, and we remove an item when we
+     stop using it. If you have had a different experience with something on this page,
+     <a href="/contact">tell us</a> and we will re-check it.</p>
+
+  <div class="disclosure">
+    <strong>Affiliate Disclosure:</strong> Some of the links below are affiliate links. If you
+    buy through them, we may earn a small commission at no extra cost to you —
+    this helps cover Tukuk's server costs. It does not change our decisions; we still recommend
+    only the best.
+  </div>
+
+  <div id="recGrid" class="grid" aria-live="polite">
+    <div class="empty" data-rec-placeholder>Loading recommendations&hellip;</div>
+  </div>
+
+  <h2>Want your product listed here?</h2>
+  <p>For suggestions, partnerships, or product/service listings, <a href="/contact">contact us</a>.</p>
+
+  <div class="ad-slot" id="ad-slot" hidden></div>
+</main>
+<footer class="wrap">Tukuk-OS &middot; <a href="/">Search</a> &middot; <a href="/play">Games</a> &middot; <a href="/blog">Blog</a></footer>
+<script>
+(function () {
+  'use strict';
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    return /^https?:\/\/.+/i.test(u) ? u : '';
+  }
+  function render(list) {
+    var grid = document.getElementById('recGrid');
+    // The server has already written this same list into the grid (see rekomendasiPage in
+    // src/server.js), so this fetch is a refresh, not the only source of the content. When it
+    // fails or comes back with nothing, the cards already on screen are kept: clearing them
+    // would turn a working page into an empty one for the visitor who can see the difference.
+    var serverRendered = grid.querySelector('.card') !== null;
+    if (!Array.isArray(list) || !list.length) {
+      if (!serverRendered) grid.innerHTML = '<div class="empty">No recommendations yet. Check back soon.</div>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i] || {};
+      var url = safeUrl(it.url);
+      if (!url) continue;
+      html += '<div class="card">'
+        + '<h3>' + esc(it.name || '') + '</h3>'
+        + (it.price ? '<span class="price">' + esc(it.price) + '</span>' : '')
+        + '<p class="blurb">' + esc(it.blurb || '') + '</p>'
+        + '<a class="cta" href="' + esc(url) + '" target="_blank" rel="sponsored nofollow noopener">'
+        + esc(it.cta || 'View') + '</a>'
+        + '</div>';
+    }
+    if (html || !serverRendered) grid.innerHTML = html || '<div class="empty">No recommendations yet.</div>';
+  }
+  fetch('/api/public/settings', { cache: 'no-store' })
+    .then(function (r) { return (r && r.ok) ? r.json() : null; })
+    .then(function (s) {
+      var raw = s && s.affiliateProducts;
+      var list = null;
+      if (typeof raw === 'string') { try { list = JSON.parse(raw); } catch (e) { list = null; } }
+      else if (Array.isArray(raw)) list = raw;
+      render(list);
+    })
+    .catch(function () { render(null); });
+})();
+</script>
+<script src="/read-aloud.js" defer></script>
+</body>
+</html>

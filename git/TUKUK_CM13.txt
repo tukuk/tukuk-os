@@ -1,0 +1,28 @@
+docs(deploy): the edge leases the runbooks quote are the ones server.js sends
+
+Three tracked files still described the cache policy that was superseded when the
+CSS/JS lease got cut. Measured on 29 Oct 2026 against the live site, with
+src/server.js as the authority: /theme.css and /theme.js go out with
+`s-maxage=300, stale-while-revalidate=600` (the edge answered HIT and REVALIDATED
+respectively), images/icons/fonts with `s-maxage=604800`, and rendered HTML comes
+back DYNAMIC — so pages are live the moment the service is. But ship-to-box.sh told
+whoever shipped that "static assets carry s-maxage=3600, so /theme.css can stay at
+the edge an hour past this deploy", and purge-edge-cache.sh said the app sends
+`s-maxage=3600, swr=86400` on /theme.css. Nobody reading those waits five minutes;
+they go purge a zone or assume a broken deploy over a stylesheet that was already
+going to expire. deploy/remote-deploy.sh repeated the same number and is corrected
+in the following commit, which is where that file's behaviour changes too.
+
+The history is kept where it belongs — as history. The hour-long lease and the
+accessibility run that measured it (an audit reporting contrast and link failures
+already fixed in the repo, because it was reading an edge copy older than the
+deploy) are still in these files, now explicitly labelled as what it used to be,
+next to the server.js comment that records the same cut.
+
+Two corrections to my own measurements came out of writing this down. The first
+HEAD-based sweep reported /theme.css as DYNAMIC, which is what `curl -I` always
+says for a request that cannot be cached — every number here is from GET. And the
+purge script's credential line now asks for Zone:Read as well as Zone:Cache Purge,
+because the token lookup fails first and the purge is never reached.
+
+Prose and one echoed string only; no behaviour changed in these two files.

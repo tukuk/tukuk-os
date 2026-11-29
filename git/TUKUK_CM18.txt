@@ -1,0 +1,40 @@
+deploy: check a Cloudflare purge token without purging the zone
+
+`deploy/purge-edge-cache.sh --check` proves the half of a credential that fails first, and
+touches nothing else. The no-argument form is `{"purge_everything":true}` on the whole zone,
+so "let's see whether the new token works" was, until now, identical to "give every visitor
+on a Free plan a full cache miss" — and the honest answer to that question, arrived at
+earlier today, is that no credential this repo can reach today can purge at all:
+
+  • the token in /opt/tukuk-os/.env verifies `active` and sees ZERO zones — `GET
+    /zones?name=tukuk.org` answers count 0, because it is scoped to Workers/AI;
+  • the wrangler OAuth token on this laptop DOES see the zone (32-hex id, plan
+    "Free Website") and its purge POST comes back `"success":false,"code":10000,
+    "message":"Authentication error"` — with `age: 2` and `cf-cache-status: HIT` on
+    /theme.css afterwards, so the refusal was real and not cosmetic; its scopes include
+    `zone (read)` and `user (read)`, which also means it cannot mint a better token.
+  • the .env key on this laptop is present with an empty value: the "not set" message.
+
+None of those is a bug in this script, and the header now says so with the quotes, because
+the next reader to hit one of them will otherwise go looking for a broken curl. What is
+missing is one dashboard action: an API token with Zone:Read plus Zone → Cache Purge →
+Purge for tukuk.org. When that token exists, `--check` is how it gets validated without
+spending the zone's cache as the test — which matters because `--check` still cannot prove
+the PURGE scope, only the visibility that fails first, and the script prints that
+limitation rather than implying a clean bill of health.
+
+One defect found and fixed while testing the mode live: the first version interpolated
+`grep -o '"status":"…"'` of `GET /user/tokens/verify` into the output, and that endpoint
+answers for API tokens only. With the OAuth credential it printed `Token status:` followed
+by nothing — a blank where the verdict belongs, on the one path whose whole job is to say
+whether a credential is usable. It now names that case instead. Verified both branches
+against the real API: empty .env value → "not set", exit 1; the OAuth token → "not an API
+token … tukuk.org is visible, zone id 32 hex characters. Nothing was purged.", exit 0, and
+the edge still serving its copies.
+
+test/legacy-deploy-edge.test.js gains three tests (9 total there, 19 with the ignore
+suite): --check is executed for real with an unusable token and must exit non-zero without
+ever printing "purged" — one GET, no POST, and it stays valid offline because a failed zone
+lookup lands in the same branch; the CHECK block must sit before the purge_cache call, so
+the mode cannot be moved downstream of the thing it is supposed to protect; and the blank
+interpolation may not come back.

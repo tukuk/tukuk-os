@@ -1,0 +1,21 @@
+docs(readme): the rsync warning now says when the merge actually breaks
+
+§5#4 carried the same overstatement I just corrected in the scripts: "do not rsync
+tracked files — that dirties the tree and auto-update will skip". Read that way, a
+box with any dirt looks permanently un-updatable, and the obvious next move is to go
+reset the tree by hand. The measured rule is narrower and the hazard is later:
+--ff-only refuses when a path it must write is modified locally, and merges straight
+through dirt on paths it does not touch (scratch repo, case 1 rc=1 / case 2 rc=0 —
+the previous commit has the numbers). So an rsync'd box keeps updating normally for
+weeks, and only the first upstream edit to one of those same files starts a run of
+skipped merges that each exit 0.
+
+The sentence now names that condition and points at the guard, because README §5 is
+where somebody looking for the deploy path lands, and deploy/remote-deploy.sh is not
+mentioned anywhere else in this file — a deprecated script nothing documents cannot
+be found by the person it is about to hurt.
+
+Prose only. Nothing reads README at runtime and no test parses it (the one match for
+"README" in test/ is a test name), so the full suite running on the server at 6b29ec2
+covers this tree's executable content; the deploy-script tests are re-run on the box
+after this ships.

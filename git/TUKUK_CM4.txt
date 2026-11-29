@@ -1,0 +1,36 @@
+godot: stop the builder writing its engine template to a fixed /tmp path
+
+The suite on the VPS came back 886/887, and the one failure had nothing to do with what
+was being shipped: test/godot-rebuild.test.js died with
+
+  EACCES: permission denied, open '/tmp/godot-shell.template'
+
+because that file already existed, owned by whoever ran the suite last. deploy/godot/
+build-web.sh extracts the Godot HTML template to one hard-coded /tmp name and the test
+writes the same name to exercise the splice, so whoever writes it first breaks every
+later run under a different uid — here, a tukuk-owned file left in place at 04:40 today
+and a suite I had just executed as root through sudo.
+
+The refusal is Ubuntu hardening, not sloppy modes, and it is worth writing down because
+it surprises people: /tmp is 1777 and the box sets fs.protected_regular=2, which denies
+O_CREAT on a sticky world-writable directory when the existing file belongs to another
+uid — and at level 2 that applies to uid 0 as well. Proven on the box:
+
+  open("/tmp/godot-shell.template", O_WRONLY)          -> OK
+  open("/tmp/godot-shell.template", O_WRONLY|O_CREAT)  -> Permission denied  (as root)
+
+So root could truncate that file all day and still be refused the way every normal
+writer opens it. Any fixed /tmp name shared between two uids is therefore a latent
+failure for the build that runs second — including a real Station Break rebuild, which
+is exactly the kind of thing that gets run under sudo once and interactively the next
+time.
+
+The template now goes to `mktemp` in a per-run file passed to the python splice as
+argv[2], with a trap that removes it. The test extracts the splice body from the shipped
+script exactly as before (still by anchor, so it cannot start passing against code that
+no longer ships) and points it at a path inside its own mkdtemp scratch directory, so no
+run can see another's file. A new assertion pins the reason: the builder must not go
+back to a fixed path.
+
+Verified: bash -n on the builder, and node --test test/godot-rebuild.test.js → 10/10
+(including the two splice cases — overlay injected and placeholder-missing aborts).

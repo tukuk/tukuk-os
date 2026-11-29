@@ -1,0 +1,49 @@
+deploy: ship-to-box asks the box which transport it has
+
+The self-pull path is back. /root/.ssh on the VPS had lost both the deploy key and
+root's ssh config, so `git fetch` had no identity to offer and origin sat on the
+handover bundle. Generated a fresh ed25519 keypair at /root/.ssh/tukuk_deploy,
+registered it read-only on the repo (id 168041702), and pointed origin at
+git@github.com:fevian448/tukuk-os-v2.git with the bundle kept as a second remote,
+handover. Running tukuk-update.service now logs `From github.com:fevian448/tukuk-os-v2`
+and `Already up to date` at the live sha, and a push from the box is refused by
+GitHub itself: "ERROR: The key you are authenticating with has been marked as read
+only". Two things learned while doing it: `gh api -f read_only=true` sends a STRING
+and the key came out writable (a writable deploy key on the production box is the
+opposite of what README §5 promises), and the deploy-key API has no PATCH — so the
+mistake was deleted and recreated with -F, which sends a real boolean.
+
+The script changes accordingly. It no longer assumes a transport: it reads
+`remote get-url origin` on the box and runs `git ls-remote origin HEAD` as root,
+then either starts the unit (GitHub path — no 40 MB bundle for nothing) or does the
+bundle dance and repoints origin at it FOR THE DURATION ONLY, with restore_origin on
+the EXIT trap putting the URL back. A box left fetching a stale bundle is exactly the
+incident this note is about: the timer answered "Already up to date" for days because
+that remote always answers, and answers about the code it already has. The no-op
+(already-live sha) moved above all of it, since there is nothing to stage.
+
+rootcmd is now `sudo -S -p '' bash -c "<cmd>"` instead of pasting the command after
+sudo's flags. `printf pw | sudo -S journal --no-pager | tail` worked, but
+`sudo -S cd /opt/tukuk-os && git ls-remote` binds the && outside sudo: the fetch
+would run unprivileged against a root-owned .git and fail like a permissions bug.
+Pinned by a test so the next call site with && cannot regress it.
+
+Added step 7: verify https://tukuk.org/health from this machine. Every other read in
+the script is 127.0.0.1 over ssh, and the public site is that app behind the
+Cloudflare tunnel — a healthy restart and a dead connector are indistinguishable from
+loopback. Kept as a warning, not a death, and it comes after the loopback check so a
+failure there means routing. Measured for the comments rather than assumed: GET
+/health and GET / both return cf-cache-status: DYNAMIC twice (so HTML is not
+edge-cached on this zone and the poll is live), while static assets carry
+s-maxage=3600 — which is the copy purge-edge-cache.sh exists to clear. That token
+verifies active but lists zero zones (Workers/AI scope), so purge-edge-cache.sh now
+says which of its two messages you will get and why; the empty value in this laptop's
+.env is not a bug in the script.
+
+test/ship-to-box.test.js: 9 -> 13 tests (transport probe precedes any bundle work;
+the restore is armed after the repoint and uses $ORIGIN_WAS rather than a URL copied
+from docs; rootcmd wraps in bash -c; the edge read is non-fatal and comes second).
+bash -n clean on both scripts, scripts/check-shell-vars.js silent, 23/23 green across
+ship-to-box + deploy-scripts-variables. The README's "the VPS cannot reach GitHub"
+was wrong — the box reaches it on 22 and 443 and api.github.com answers 200, this was
+auth, not network — corrected in the following docs commit.

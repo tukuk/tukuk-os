@@ -1,0 +1,38 @@
+fix(pwa): the install metadata is English (and no longer claims lang=ms)
+
+A gap the HTML sweep missed: the shipped web-app manifests. They are not page
+copy — they are what the Android/iOS install sheet, the app shortcut long-press
+and `Tukuk Warna` in the launcher show — and 16 of 17 still carried Malay.
+Found while converting scripts/setup-pwa.js, the generator that writes them.
+
+- public/manifest-*.json (15 files) — "… — aplikasi Tukuk yang berjalan dalam
+  pelayar anda." → "… — a Tukuk app that runs in your browser."
+- public/manifest.json (the tukuk.org root manifest) —
+  "Enjin carian web bebas untuk tukuk.org" → "Free & open web search engine for
+  tukuk.org".
+- public/manifest-chat.json — name "T Chat — Messenger Tukuk" →
+  "T Chat — Tukuk Messenger" and its Malay feature blurb → "A messenger that
+  still works on 2G/3G/4G/GPRS: offline outbox, data-saver mode, video & voice
+  calls, caller ID and a prank mode."
+- public/manifest-color.json — the app was the only one with a Malay display
+  name: "Tukuk Warna"/short_name "Warna" → "Tukuk Color"/"Color". The web page
+  was already English (templates/color.html is titled "Color Picker"), and
+  apk/catalog.json's label was the last Malay copy of it, renamed too. The
+  generated APK resource strings under apk/build-*/ pick this up on the next
+  build (they are untracked artifacts, regenerated from the catalog).
+- apk/catalog.json — `_comment` (the schema note every builder reads) is now
+  English, including the "pkg must never change after an APK ships" warning.
+- scripts/setup-pwa.js — the generator writes the English description, so a
+  regeneration cannot undo the manifests, and its two log lines came with it.
+  Existing curated manifests are never overwritten (the script skips files that
+  are present), so these committed edits are stable.
+
+Correctness note: manifest.json and manifest-chat.json declared `"lang": "ms"`
+while all 26 static pages and every server-rendered page ship
+`<html lang="en">`, `og:locale en_US` and `"inLanguage": "en"` in their
+JSON-LD. The manifest was the last claim of a language the product no longer
+speaks, so both are now `"lang": "en"`.
+
+Gates: all 17 manifests + apk/catalog.json re-parsed as JSON; node --check on
+setup-pwa.js; `npm run lint` exit 0; full suite 444/444 (nothing pins these
+labels or short names).

@@ -1,0 +1,43 @@
+chore(lang): the last site-facing Malay copy is now English
+
+The visitor-visible surface of the product was still mixing languages: the
+wiki footer, the /cari chat panel, the admin toggle, the docs tagline, the
+Android-Studio panel in /os, the SMS relay API errors, the MCP tool
+descriptions and the Electron desktop shell. This finishes pass b4 — from
+here on, everything a user, an admin or an MCP client can read is English.
+
+Language, per file:
+- src/server.js — the wiki "Good to know" paragraph, the contact and publish
+  event labels shown in the admin feed, the webhook title, the 400 body
+  "message is required", the publish 'App' title fallback, plus two comments
+  that live inside shipped HTML/CSS strings (they reach the page source).
+- src/sms.js — the whole file: header docblock, every comment, and the six
+  API error/note strings a phone operator sees.
+- src/agent-editor.js — two user-facing API errors ("the editor agent is not
+  ready"), with test/agent-editor.test.js updated in the same change because
+  it pinned the old Malay text via /Editor agent tidak bersedia/; the wire
+  token FRAME-DARI-EDITOR became FRAME-FROM-EDITOR on both sides.
+- src/bingbot.js — the SEO audit verdict label.
+- src/brain/codegen.js — the Memory Match generated-page <h1>.
+- mcp/server.js — the tukuk_nasa tool description and its seven output
+  strings, so an MCP client reads English too.
+- desktop/main.js — window title, Electron menu labels, console logs and all
+  comments (including a garbled comment on the sandbox switch, now legible).
+- public/os.html — the Android Studio panel (5 strings).
+- public/docs.html — footer tagline. public/admin.html — fast-network toggle.
+- public/index.html — the chat panel "Thinking…" / "Waiting for the answer…".
+
+Malay stays where it is functional data, not prose: URL slugs (/cari, /cuaca,
+/negara, /wang/tukar/, ?dari=&kepada=), the Meilisearch index name halaman_web,
+Nominatim accept-language, keyword/synonym/stopword tables, internal genre
+keys, the ms: arm of the i18n tables, Malay voice-command triggers, proper
+nouns (Cuba, Pulau Pinang) and the Malay prank corpus in T Chat. Internal
+identifiers were not renamed.
+
+Gates: node --check on every touched JS; npm run lint exit 0 (778 files in the
+inline-script scope, 741 .js syntax-checked); the focused pair
+test/agent-editor.test.js + test/bingbot.test.js 3/3; the full suite 444/444.
+Live boot on :4179 and curl confirmed the new text over the wire — /wiki
+serves "Need live data? Today's weather", /cari (the shell that ships
+public/index.html) serves "Thinking…", /docs serves "Our own internet portal",
+/admin serves "Enable the Fast Network", /os serves the Android Studio panel.

@@ -1,0 +1,41 @@
+chore(lang): the build/crawl/import tools log in English
+
+Second half of pass b3: the operator-facing output of scripts/. These are the
+commands a maintainer runs before a deploy — icon generation, APK upload, Meili
+export/import, the crawler batch, the brain trainer, the CDP playtests — and
+their stdout is what you read at the terminal when something half-finished.
+
+Converted ~60 call sites across 21 files:
+- usage lines: `guna: node scripts/export-index.js <fail-keluaran>` →
+  `usage: node scripts/export-index.js <output-file>` (export-index,
+  import-index, import-dataset); `MEILI_MASTER_KEY kosong` → "is empty".
+- progress/summary lines: `[icons] menjana ikon PNG…`/`selesai!`,
+  `[batch-crawl] … biji`/`memulai batch`/`URL untuk dirantau`/`selesai dalam`,
+  `[merge] … dokumen disalin`, `[index-blog] menyambung ke …`/`TIADA post
+  store …`, `setup-pwa: … dijana/ditulis/disuntik`,
+  `gen-launcher-icons: … guna PNG khas`, `sync-store-catalog … katalog kini`.
+- result lines of the play harnesses: `PLAYTEST: 12/12 lulus` → `passed`
+  (os-playtest, apps-smoke), `ERRORS: … bersih` → `clean`, `TIMEOUT: harness melebihi 25s` →
+  "the harness exceeded 25s", `════ RINGKASAN ════` → `════ SUMMARY ════`.
+- the brain trainer: `kejituan holdout` → "holdout accuracy", `sebaran kelas`
+  → "class spread", `probe luar: … betul — regex lepas …` → "external probes:
+  … correct — the regex missed …, the model rescued …".
+- Google Play upload (scripts/play-upload.mjs), which an operator follows live:
+  `▶ muat naik AAB` → "uploading the AAB", `✓ AAB diterima` → "accepted",
+  `✅ Berjaya — keluaran di-commit ke Play` → "Success — the release is
+  committed to Play", and the "Seterusnya di Play Console: Uji & terbitkan →
+  … salin pautan/QR penguji" instruction → "Next in Play Console: Test &
+  release → … copy the tester link/QR".
+- NASA archive seeding: `tarikh APOD akan disemai (kunci OK/TIADA)` →
+  "APOD dates to seed (key OK/MISSING)", `payload tak sah` → "payload not
+  valid", `selesai — … disimpan, … diliwati, … gagal` → "done — saved/skipped/
+  failed", `[seed] mati:` → `[seed] fatal:`.
+
+Kept on purpose: `Favicon satu-kata:` (satu-kata is the feature's name), every
+identifier inside the template strings, and the Malay training queries in
+scripts/train-brain.js — those are deliberate input samples for the router, not
+output.
+
+Gates: node --check over every file in scripts/ (*.js and *.mjs) — clean;
+`npm run lint` exit 0; full suite 444/444 (no test shells out to these scripts,
+only test/publish.test.js matches a CSP directive).

@@ -1,0 +1,10 @@
+095dd838fab44e6a11b8fe3cbf14c180b3c8ddcc		branch 'main' of github.com:tukuk/tukuk-os
+2750cc74c457e50970e689a0003fe1afb298ea48	not-for-merge	branch 'dependabot/github_actions/actions/checkout-7' of github.com:tukuk/tukuk-os
+17bfad65b33ea6e52de2ff44a5311d18c8bdbc27	not-for-merge	branch 'dependabot/github_actions/actions/setup-node-7' of github.com:tukuk/tukuk-os
+f5fd691b4bfa01666a69b166a57e6387b4479015	not-for-merge	branch 'dependabot/github_actions/actions/upload-artifact-7' of github.com:tukuk/tukuk-os
+41527069c73b1f484f254206ffab04ec790d89ec	not-for-merge	branch 'dependabot/github_actions/actions/upload-pages-artifact-5' of github.com:tukuk/tukuk-os
+cff081dccea993e615d4da73138a67816bb9637f	not-for-merge	branch 'dependabot/github_actions/ajinabraham/njsscan-action-9' of github.com:tukuk/tukuk-os
+62a050cc57bf30357888dd6a45e244cc06fc9a9c	not-for-merge	branch 'dependabot/npm_and_yarn/cloudflare-worker/tukuk-fallback/cloudflare/vitest-pool-workers-0.23.0' of github.com:tukuk/tukuk-os
+05a10e2079b2e973f239c39218a6f1bf35c525d0	not-for-merge	branch 'dependabot/npm_and_yarn/cloudflare-worker/tukuk-fallback/typescript-7.0.2' of github.com:tukuk/tukuk-os
+c79170158194a85302aa50da329fb79434f97c36	not-for-merge	branch 'dependabot/npm_and_yarn/cloudflare-worker/tukuk-fallback/vitest-5.1.0' of github.com:tukuk/tukuk-os
+06fda4ae29e2db2ab7cb1462a8386f85fc2d8b18	not-for-merge	branch 'dependabot/npm_and_yarn/production-minor-patch-85c8ed2d7a' of github.com:tukuk/tukuk-os

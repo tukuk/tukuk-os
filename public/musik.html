@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muzik & Preview — Tukuk-OS</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--panel:#151a23;--line:#262b36;--text:#e6e6e6;--accent:#38bdf8;--muted:#94a3b8;}
+  body{margin:0;background:#0b0f17;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px;}
+  h1{font-size:1.25rem;margin:0 0 16px;display:flex;align-items:center;gap:10px;}
+  .search-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px;}
+  .search-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  input[type="search"]{flex:1;min-width:200px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);
+    background:#0f1420;color:var(--text);font:inherit;}
+  button{background:var(--accent);color:#000;border:none;border-radius:10px;padding:10px 18px;
+    font:inherit;font-weight:700;cursor:pointer;}
+  button:hover{filter:brightness(1.1);}
+  button.secondary{background:transparent;color:var(--text);border:1px solid var(--line);}
+  button.secondary:hover{background:var(--line);}
+  .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;}
+  .card img{width:100%;height:140px;object-fit:cover;border-radius:10px;background:#000;}
+  .card h3{font-size:1rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card .artist{font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card .meta{font-size:.78rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;}
+  .card audio{width:100%;border-radius:8px;}
+  .card .actions{display:flex;gap:8px;margin-top:6px;}
+  .noresults{color:var(--muted);padding:40px;text-align:center;}
+  .loading{color:var(--accent);font-size:.85rem;}
+  .pager{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .total{color:var(--muted);font-size:.85rem;margin-bottom:10px;}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  @media(max-width:480px){.wrap{padding:12px;}}
+</style>
+</head>
+<body>
+<!-- Navigation -->
+<nav id="tukuk-nav" aria-label="Menu utama">
+  <div class="nav-wrap">
+    <div class="nav-bar">
+      <button class="nav-toggle" id="tukuk-nav-toggle" aria-label="Buka menu">☰</button>
+      <a href="/" class="nav-brand">🌐 Tukuk-OS</a>
+      <div class="nav-cat"><div class="nav-cat-title">🔍 Carian & AI</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/">🏠 Laman Utama</a></li>
+          <li class="nav-item"><a href="/cari">🔍 Carian Web</a></li>
+          <li class="nav-item"><a href="/ask">🤖 Tanya AI</a></li>
+          <li class="nav-item"><a href="/ai">🧠 Model AI</a></li>
+          <li class="nav-item"><a href="/ai-data">🏗️ Pusat Data AI</a></li>
+          <li class="nav-item"><a href="/docs">📄 Dokumen API</a></li>
+          <li class="nav-item"><a href="/cc">🧩 Carian Aset CC</a></li>
+        </ul></div>
+      <div class="nav-cat"><div class="nav-cat-title">💬 Sembang & Aplikasi</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="https://tchat.tukuk.org/" target="_blank" rel="noopener">💬 Sembang T</a></li>
+          <li class="nav-item"><a href="/apps/chat">💬 T Chat Messenger</a></li>
+          <li class="nav-item"><a href="/os">📱 Tukuk OS — telefon web</a></li>
+          <li class="nav-item"><a href="/play">▶️ Main sekarang</a></li>
+          <li class="nav-item"><a href="/download">📥 Muat turun untuk setiap OS</a></li>
+        </ul></div>
+<div class="wrap">
+  <h1>🎧 Carian Muzik &amp; Preview</h1>
+  <div class="search-card">
+    <div class="search-row">
+      <input type="search" id="q" placeholder="Cari lagu, penyanyi atau album…" value="">
+      <div class="nav-cat"><div class="nav-cat-title">🎵 Muzik</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/musik" class="active">🎧 Carian Muzik & Preview</a></li>
+          <li class="nav-item"><a href="/radio">📻 Radio Dunia</a></li>
+        </ul></div>
+      <div class="nav-cat"><div class="nav-cat-title">🌦 Cuaca, Gempa Bumi & Cuti Umum</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/weather">🌦 Cuaca Langsung</a></li>
+          <li class="nav-item"><a href="/weather/map">🗺️ Peta Cuaca</a></li>
+          <li class="nav-item"><a href="/earthquakes">🌍 Gempa Bumi</a></li>
+          <li class="nav-item"><a href="/holidays">📅 Cuti Umum</a></li>
+          <li class="nav-item"><a href="/holidays/long-weekends">🎪 Hujung Minggu Panjang</a></li>
+        </ul></div>
+      <div class="nav-cat"><div class="nav-cat-title">🌍 Dunia & Statistik</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/countries">🗺️ Negara-negara Dunia</a></li>
+          <li class="nav-item"><a href="/statistics">📊 Statistik Dunia</a></li>
+          <li class="nav-item"><a href="/disasters">🚨 Bencana Langsung</a></li>
+          <li class="nav-item"><a href="/wiki">📖 Wiki Ensiklopedia</a></li>
+        </ul></div>
+      <button id="btnCari">Cari</button>
+      <button class="secondary" id="btnMuat">Muat lagi</button>
+    </div>
+    <div class="total" id="total">0 hasil</div>
+    <div class="results" id="results"></div>
+      <div class="nav-cat"><div class="nav-cat-title">📚 Belajar & Temui</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/study">🎓 Belajar 0 → Wira</a></li>
+          <li class="nav-item"><a href="/academy">📖 Akademi</a></li>
+          <li class="nav-item"><a href="/blog">📝 Blog & Artikel</a></li>
+          <li class="nav-item"><a href="/nasa">🚀 Penjelajah NASA</a></li>
+          <li class="nav-item"><a href="/rekomendasi">⭐ Cadangan</a></li>
+        </ul></div>
+      <div class="nav-cat"><div class="nav-cat-title">⚖️ Undang-undang & Status</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/about">ℹ️ Perihal</a></li>
+          <li class="nav-item"><a href="/contact">✉️ Hubungi Kami</a></li>
+          <li class="nav-item"><a href="/privacy">Dasar Privasi</a></li>
+          <li class="nav-item"><a href="/terms">Syarat Perkhidmatan</a></li>
+          <li class="nav-item"><a href="/access">🌍 Akses Global</a></li>
+          <li class="nav-item"><a href="/health">🩺 Kesihatan Servis</a></li>
+          <li class="nav-item"><a href="/stats">📊 Statistik</a></li>
+          <li class="nav-item"><a href="/bingbot">🤖 Sahkan Bingbot</a></li>
+          <li class="nav-item"><a href="/sitemap.xml">🗺 Peta Laman</a></li>
+        </ul></div>
+      <div class="nav-dropdown">
+        <a href="#" style="color:#38bdf8;font-weight:700">⚙️ Kawalan Pentadbir ▾</a>
+        <div class="nav-dropdown-content">
+          <a href="/admin">🔧 Panel Pentadbir</a>
+          <a href="/dev">🛠️ Dev Panel</a>
+          <a href="/dashboard">📊 Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+<style>
+  #tukuk-nav{position:sticky;top:0;z-index:1000;background:#0f172a;color:#e2e8f0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;border-bottom:1px solid #334155;}
+  #tukuk-nav .nav-wrap{max-width:1200px;margin:0 auto;padding:0 16px;}
+  #tukuk-nav .nav-bar{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap;}
+  #tukuk-nav .nav-brand{font-weight:800;font-size:1.15rem;letter-spacing:.4px;color:#38bdf8;text-decoration:none;margin-right:18px;}
+  #tukuk-nav .nav-brand:hover{color:#7dd3fc}
+  #tukuk-nav .nav-cat{display:flex;flex-direction:column;}
+  #tukuk-nav .nav-cat-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;margin:6px 0 4px 2px;padding:0 4px;border-left:3px solid #38bdf8;}
+  #tukuk-nav .nav-list{display:flex;gap:10px;flex-wrap:wrap;list-style:none;margin-bottom:10px;}
+  #tukuk-nav .nav-item a{color:#e2e8f0;text-decoration:none;font-size:.88rem;padding:6px 10px;border-radius:6px;border:1px solid transparent;display:block;}
+  #tukuk-nav .nav-item a:hover{background:#1e293b;border-color:#38bdf8;}
+  #tukuk-nav .nav-item a.active{background:#38bdf8;color:#000;font-weight:700;}
+  #tukuk-nav .nav-toggle{display:none;background:none;border:none;color:#e2e8f0;font-size:1.4rem;padding:6px;cursor:pointer;}
+  #tukuk-nav .nav-dropdown{position:relative;display:inline-block;}
+  #tukuk-nav .nav-dropdown-content{display:none;position:absolute;right:0;background:#0f172a;min-width:180px;border:1px solid #334155;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:1001;padding:8px 0;margin-top:6px;}
+  #tukuk-nav .nav-dropdown:hover .nav-dropdown-content{display:block;}
+  #tukuk-nav .nav-dropdown-content a{display:block;padding:8px 14px;font-size:.85rem;color:#e2e8f0;text-decoration:none;border:none;}
+  #tukuk-nav .nav-dropdown-content a:hover{background:#1e293b;color:#38bdf8;}
+  @media(max-width:768px){
+    #tukuk-nav .nav-bar{flex-direction:column;align-items:flex-start;}
+    #tukuk-nav .nav-toggle{display:block;}
+    #tukuk-nav .nav-cat{width:100%;}
+    #tukuk-nav .nav-list{display:none;flex-direction:column;width:100%;gap:4px;}
+    #tukuk-nav .nav-list.open{display:flex;}
+    #tukuk-nav .nav-cat-title{margin-top:10px;}
+  }
+</style>
+    <div class="pager" id="pager"></div>
+  </div>
+</div>
+
+<script>
+  var Q=document.getElementById('q'),RESULTS=document.getElementById('results'),
+      TOTAL=document.getElementById('total'),PAGER=document.getElementById('pager'),
+      OFFSET=0,LIMIT=20,QTEXT='';
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c];});}
+  function render(hits,total,q,next){
+    TOTAL.textContent=total+' hasil untuk "'+esc(q)+'"';
+    RESULTS.innerHTML='';
+    if(!hits||hits.length===0){RESULTS.innerHTML='<div class="noresults">Tiada muzik dijumpai.</div>';PAGER.innerHTML='';return;}
+    hits.forEach(function(h){
+      var el=document.createElement('div');el.className='card';
+      var prev=h.preview||'';
+      el.innerHTML='<img src="'+(h.artwork||'/icons/music.svg')+'" alt="">'+
+        '<h3>'+esc(h.title)+'</h3>'+
+        '<div class="artist">'+esc(h.artist)+'</div>'+
+        '<div class="meta">'+(h.album?esc(h.album):'')+(h.releaseDate?' · '+h.releaseDate:'')+(h.cc?' · '+h.cc:'')+'</div>'+
+        '<div class="actions">'+
+        (prev?'<audio controls src="'+esc(prev)+'"></audio>':'<button class="secondary" disabled>Tiada preview</button>')+
+        '<a href="'+esc(h.url)+'" target="_blank" rel="noopener">Apple Music</a>'+
+        '</div>';
+      RESULTS.appendChild(el);
+    });
+    var html='';
+    if(OFFSET>0)html+='<button class="secondary" onclick="load('+Math.max(0,OFFSET-LIMIT)+",'"+q.replace(/'/g,"\\'")+"')">Sebelum</button>";
+    if(next<=total)html+='<button onclick="load('+next+",'"+q.replace(/'/g,"\\'")+"')">Seterusnya</button>';
+    PAGER.innerHTML=html;
+  }
+  function load(offset,q){QTEXT=q||Q.value||'';OFFSET=offset;
+    RESULTS.innerHTML='<div class="loading">Memuat…</div>';
+    fetch('/api/musik/search?q='+encodeURIComponent(QTEXT)+'&offset='+OFFSET+'&limit='+LIMIT)
+      .then(function(r){return r.json();})
+      .then(function(d){render(d.hits||[],d.total||0,d.query||QTEXT,d.nextOffset||0);})
+      .catch(function(){RESULTS.innerHTML='<div class="noresults">Gagal memuat.</div>';});
+  }
+  document.getElementById('btnCari').addEventListener('click',function(){load(0,Q.value);});
+  Q.addEventListener('keypress',function(e){if(e.key==='Enter'){e.preventDefault();load(0,Q.value);}});
+  document.getElementById('btnMuat').addEventListener('click',function(){load(OFFSET,QTEXT);});
+  load(0,'');
+</script>
+
+<script>
+  (function(){
+    var btn=document.getElementById('tukuk-nav-toggle');
+    var lists=document.querySelectorAll('#tukuk-nav .nav-list');
+    if(!btn)return;
+    btn.addEventListener('click',function(){lists.forEach(function(l){l.classList.toggle('open');});});
+    var loc=window.location.pathname;
+    document.querySelectorAll('#tukuk-nav .nav-item a').forEach(function(a){
+      var href=a.getAttribute('href');
+      if(href===loc||(loc!=='/'&&href&&loc.startsWith(href)))a.classList.add('active');
+    });
+  })();
+</script>
+</body>
+</html>

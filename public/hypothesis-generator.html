@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjana Hipotesis Saintifik & Penyelidikan — Tukuk-OS</title>
+<meta name="description" content="Alat penjana hipotesis penyelidikan pintar: bina premis saintifik berasaskan pembolehubah manipulasi, bergerak balas dan kaedah uji kaji empirikal.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="theme-color" content="#4c8dff">
+<link rel="stylesheet" href="/static-pages.css">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<style>
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 20px; }
+  .hypo-card {
+    background: var(--panel, #171a21);
+    border: 1px solid var(--line, #262b36);
+    border-radius: 16px;
+    padding: 28px;
+    margin: 20px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+  .form-row label {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--muted, #9aa3b2);
+    margin-bottom: 6px;
+  }
+  .form-row select, .form-row input {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line, #262b36);
+    border-radius: 8px;
+    color: var(--text, #e6e9ef);
+    font: inherit;
+  }
+  .btn-submit {
+    background: var(--accent, #4c8dff);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.2s;
+  }
+  .btn-submit:hover { filter: brightness(1.15); }
+  .result-box {
+    margin-top: 24px;
+    border-left: 4px solid #2dd4a8;
+    background: rgba(45,212,168,0.06);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+  }
+  .var-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    margin-right: 6px;
+    background: rgba(76,141,255,0.2);
+    color: #8ab4ff;
+  }
+  .hypo-statement {
+    font-size: 1.18rem;
+    font-weight: 600;
+    margin: 12px 0;
+    line-height: 1.6;
+    color: var(--text, #e6e9ef);
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    font-size: 0.92rem;
+  }
+  .meta-item {
+    background: rgba(255,255,255,0.03);
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line, #262b36);
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>💡 Penjana Hipotesis Saintifik Pintar</h1>
+  <p class="updated">Rangka hipotesis penyelidikan mengikut piawaian metodologi saintifik &middot; Tukuk-OS</p>
+  <nav>
+    <a href="/">Laman Utama</a>
+    <a href="/science-experiment.html">Eksperimen Sains</a>
+    <a href="/literary-insight.html">Wawasan Sastera</a>
+    <a href="/hypothesis-generator.html" class="active">Jana Hipotesis</a>
+    <a href="/blog">Blog</a>
+    <a href="/about">Perihal</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="hypo-card">
+    <p>Pilih domain kajian atau biarkan sistem mencadangkan premis ujian saintifik berasaskan korelasi pembolehubah:</p>
+    
+    <div class="form-row">
+      <div>
+        <label>Bidang Penyelidikan:</label>
+        <select id="domainSelect">
+          <option value="all">-- Semua Bidang Saintifik --</option>
+          <option value="climate">Sains Alam Sekitar & Iklim</option>
+          <option value="bio">Biologi & Ekologi Marin</option>
+          <option value="tech">Kecerdasan Buatan & Pengkomputeran</option>
+          <option value="health">Kesihatan Awam & Fisiologi</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="janaHipotesis()">⚡ Jana Hipotesis Kajian</button>
+
+    <div class="result-box" id="result-box">
+      <span class="var-tag">HIPOTESIS UTAMA (H₁)</span>
+      <div class="hypo-statement" id="hypo-text">
+        "Jika suhu permukaan laut (SST) meningkat melebihi 1.5°C, maka kadar pemutihan terumbu karang akan meningkat secara eksponen."
+      </div>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <b>Pembolehubah Manipulasi (IV):</b><br>
+          <span id="iv-text">Suhu Permukaan Laut (°C)</span>
+        </div>
+        <div class="meta-item">
+          <b>Pembolehubah Bergerak Balas (DV):</b><br>
+          <span id="dv-text">Kadar Pemutihan Terumbu Karang (%)</span>
+        </div>
+        <div class="meta-item">
+          <b>Kaedah Pengesahan:</b><br>
+          <span id="method-text">Penderiaan Jauh Satelit & Persampelan Kuadratik</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  Tukuk-OS &middot; Pemupukan Budaya Penyelidikan Empirikal
+</footer>
+
+<script>
+const db = [
+  {
+    domain: 'climate',
+    stmt: "Jika kepekatan zarah PM2.5 di udara meningkat, maka kadar resapan radiasi solar global akan menurun sebanyak 12-18%.",
+    iv: "Kepekatan zarah terampai PM2.5 (µg/m³)",
+    dv: "Indeks radian solar permukaan (W/m²)",
+    method: "Penyepaduan penderia fotometer atmosfera"
+  },
+  {
+    domain: 'bio',
+    stmt: "Jika tahap kemasinan air paya bakau berkurangan akibat limpahan air tawar berlebihan, maka kadar kemandirian larva ketam nipah akan merosot.",
+    iv: "Saliniti air paya (PSU)",
+    dv: "Peratusan kemandirian larva ketam (%)",
+    method: "Ujian biassai makmal terkawal 28 hari"
+  },
+  {
+    domain: 'tech',
+    stmt: "Jika kuantisasi model bahasa (LLM) dikurangkan dari 16-bit ke 4-bit, maka latensi inferens akan berkurang sekurang-kurangnya 40% dengan kehilangan ketepatan skor di bawah 2%.",
+    iv: "Tahap kuantisasi berat model (bit-width)",
+    dv: "Latensi pemprosesan token (ms) & Skor Ujian MMLU",
+    method: "Penanda aras penarafan perkakasan pelayan"
+  },
+  {
+    domain: 'health',
+    stmt: "Jika tempoh tidur fasa Gelombang Perlahan (SWS) meningkat, maka kecekapan pembersihan bahan buangan metabolik neuron otak meningkat secara signifikan.",
+    iv: "Durasi fasa tidur SWS (Minit)",
+    dv: "Kadar aliran cecair serebrospinal (CSF)",
+    method: "Pengimejan Resonans Magnetik (fMRI) malam"
+  }
+];
+
+function janaHipotesis() {
+  const dom = document.getElementById('domainSelect').value;
+  let filtered = db;
+  if (dom !== 'all') {
+    filtered = db.filter(d => d.domain === dom);
+    if (!filtered.length) filtered = db;
+  }
+  const item = filtered[Math.floor(Math.random() * filtered.length)];
+  document.getElementById('hypo-text').textContent = `"${item.stmt}"`;
+  document.getElementById('iv-text').textContent = item.iv;
+  document.getElementById('dv-text').textContent = item.dv;
+  document.getElementById('method-text').textContent = item.method;
+}
+</script>
+</body>
+</html>

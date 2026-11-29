@@ -1,0 +1,33 @@
+docs(deploy): what merge --ff-only actually refuses, measured
+
+c7d0955's message, and the header it added, both say auto-update.sh "refuses to
+overwrite a dirty tree". That is mine, written from the shape of the mechanism rather
+than from the mechanism, and it is wrong in the direction that matters: it implies any
+dirt on the box stops the nightly update, which is not true and would send someone
+debugging the wrong thing.
+
+Probed in a scratch repo: a commit on a side branch changing a.txt, merged with
+--ff-only into a checkout where a.txt is modified locally →
+`error: Your local changes to the following files would be overwritten by merge`, rc=1,
+HEAD unmoved. Same merge with the dirt on c.txt, which the merge does not touch →
+Fast-forward, rc=0, and the local edit survives in the worktree afterwards. So the
+refusal is about overlapping paths, not about the tree being dirty at all.
+
+That changes the shape of the hazard this file was guarded for, and the honest version
+is worse rather than better: a box can carry rsync'd dirt for weeks and update
+normally, right up to the day main edits one of those same files. Nothing announces it —
+auto-update.sh prints "working tree changed/diverged" and exits 0, the unit finishes
+green, and the merge is simply skipped from then on. So this is also why the deploy
+reads the shipped sha out of the journal and the /health record instead of trusting the
+unit's exit status, which is what scripts/ship-to-box.sh already does for exactly this
+reason.
+
+Also corrected here: ship-to-box.sh's own header carried the same overstatement ("a
+dirty tree aborts the merge"). The untracked-file rule is untouched — a newly tracked
+path that already exists untracked on the box really does make the merge refuse, and
+that is a separate check with its own test. Note that a scratch repo cannot produce the
+untracked-collision state by checkout alone (the clean checkout deletes the file), which
+is why only the two modified-path cases are asserted above.
+
+Comments and commit-message hygiene only; no behaviour changed. bash -n clean, 20/20
+across legacy-deploy-edge + ship-to-box.

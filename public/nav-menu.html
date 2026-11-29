@@ -1,0 +1,122 @@
+<nav id="tukuk-nav" aria-label="Menu utama">
+  <div class="nav-wrap">
+    <div class="nav-bar">
+      <button class="nav-toggle" id="tukuk-nav-toggle" aria-label="Buka menu">☰</button>
+      <a href="/" class="nav-brand">🌐 Tukuk-OS</a>
+
+      <!-- Carian & AI -->
+      <div class="nav-cat">
+        <div class="nav-cat-title">🔍 Carian & AI</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/">🏠 Laman Utama</a></li>
+          <li class="nav-item"><a href="/cari">🔍 Carian Web</a></li>
+          <li class="nav-item"><a href="/ask">🤖 Tanya AI</a></li>
+          <li class="nav-item"><a href="/ai">🧠 Model AI</a></li>
+          <li class="nav-item"><a href="/ai-data">🏗️ Pusat Data AI</a></li>
+          <li class="nav-item"><a href="/docs">📄 Dokumen API</a></li>
+          <li class="nav-item"><a href="/cc">🧩 Carian Aset CC</a></li>
+        </ul>
+      </div>
+
+      <!-- Sembang & Aplikasi -->
+      <div class="nav-cat">
+        <div class="nav-cat-title">💬 Sembang & Aplikasi</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="https://tchat.tukuk.org/" target="_blank" rel="noopener">💬 Sembang T</a></li>
+          <li class="nav-item"><a href="/apps/chat">💬 T Chat Messenger</a></li>
+          <li class="nav-item"><a href="/os">📱 Tukuk OS — telefon web</a></li>
+          <li class="nav-item"><a href="/play">▶️ Main sekarang</a></li>
+          <li class="nav-item"><a href="/download">📥 Muat turun untuk setiap OS</a></li>
+        </ul>
+      </div>
+
+      <!-- Muzik -->
+      <div class="nav-cat">
+        <div class="nav-cat-title">🎵 Muzik</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/musik">🎧 Carian Muzik & Preview</a></li>
+          <li class="nav-item"><a href="/radio">📻 Radio Dunia</a></li>
+        </ul>
+      </div>
+
+      <!-- Cuaca, Gempa, Cuti -->
+      <div class="nav-cat">
+        <div class="nav-cat-title">🌦 Cuaca, Gempa Bumi & Cuti Umum</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/weather">🌦 Cuaca Langsung</a></li>
+          <li class="nav-item"><a href="/weather/map">🗺️ Peta Cuaca</a></li>
+          <li class="nav-item"><a href="/earthquakes">🌍 Gempa Bumi</a></li>
+          <li class="nav-item"><a href="/holidays">📅 Cuti Umum</a></li>
+          <li class="nav-item"><a href="/holidays/long-weekends">🎪 Hujung Minggu Panjang</a></li>
+        </ul>
+      </div>
+
+      <!-- Dunia & Statistik -->
+      <div class="nav-cat">
+        <div class="nav-cat-title">🌍 Dunia & Statistik</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/countries">🗺️ Negara-negara Dunia</a></li>
+          <li class="nav-item"><a href="/statistics">📊 Statistik Dunia</a></li>
+          <li class="nav-item"><a href="/disasters">🚨 Bencana Langsung</a></li>
+          <li class="nav-item"><a href="/wiki">📖 Wiki Ensiklopedia</a></li>
+        </ul>
+      </div>
+
+      <!-- Belajar -->
+      <div class="nav-cat">
+        <div class="nav-cat-title">📚 Belajar & Temui</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/study">🎓 Belajar 0 → Wira</a></li>
+          <li class="nav-item"><a href="/academy">📖 Akademi</a></li>
+          <li class="nav-item"><a href="/blog">📝 Blog & Artikel</a></li>
+          <li class="nav-item"><a href="/nasa">🚀 Penjelajah NASA</a></li>
+          <li class="nav-item"><a href="/rekomendasi">⭐ Cadangan</a></li>
+        </ul>
+      </div>
+
+      <!-- Undang-undang & Status -->
+      <div class="nav-cat">
+        <div class="nav-cat-title">⚖️ Undang-undang & Status</div>
+        <ul class="nav-list">
+          <li class="nav-item"><a href="/about">ℹ️ Perihal</a></li>
+          <li class="nav-item"><a href="/contact">✉️ Hubungi Kami</a></li>
+          <li class="nav-item"><a href="/privacy">Dasar Privasi</a></li>
+          <li class="nav-item"><a href="/terms">Syarat Perkhidmatan</a></li>
+          <li class="nav-item"><a href="/access">🌍 Akses Global</a></li>
+          <li class="nav-item"><a href="/health">🩺 Kesihatan Servis</a></li>
+          <li class="nav-item"><a href="/stats">📊 Statistik</a></li>
+          <li class="nav-item"><a href="/bingbot">🤖 Sahkan Bingbot</a></li>
+          <li class="nav-item"><a href="/sitemap.xml">🗺 Peta Laman</a></li>
+        </ul>
+      </div>
+
+      <!-- Admin dropdown -->
+      <div class="nav-dropdown">
+        <a href="#" style="color:var(--nav-accent);font-weight:700">⚙️ Kawalan Pentadbir ▾</a>
+        <div class="nav-dropdown-content">
+          <a href="/admin">🔧 Panel Pentadbir</a>
+          <a href="/dev">🛠️ Dev Panel</a>
+          <a href="/dashboard">📊 Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script>
+  (function(){
+    var btn=document.getElementById('tukuk-nav-toggle');
+    var lists=document.querySelectorAll('#tukuk-nav .nav-list');
+    if(!btn)return;
+    btn.addEventListener('click',function(){
+      lists.forEach(function(l){l.classList.toggle('open');});
+    });
+    var loc=window.location.pathname;
+    document.querySelectorAll('#tukuk-nav .nav-item a').forEach(function(a){
+      var href=a.getAttribute('href');
+      if(href===loc || (loc!=='/' && href && loc.startsWith(href))){
+        a.classList.add('active');
+      }
+    });
+  })();
+</script>

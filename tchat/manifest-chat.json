@@ -1,0 +1,21 @@
+{
+  "id": "/apps/chat",
+  "name": "T Chat — Tukuk Messenger",
+  "short_name": "T Chat",
+  "description": "A messenger that still works on 2G/3G/4G/GPRS: offline outbox, data-saver mode, video & voice calls, caller ID and a prank mode.",
+  "start_url": "/apps/chat",
+  "scope": "/apps/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#0b141a",
+  "theme_color": "#111b21",
+  "icons": [
+    { "src": "/icons/apps/chat.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/apps/chat-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/apps/chat-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/apps/chat-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["social", "communication", "productivity"],
+  "lang": "en",
+  "dir": "ltr"
+}

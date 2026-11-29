@@ -1,0 +1,55 @@
+heritage: decode 153 entity-encoded site names, retire 28 duplicate pages, 301 every move
+
+src/warisan-data.json (/heritage — the UNESCO World Heritage corpus) was ingested
+from Wikipedia tables and the ingest never decoded what it copied, so 153 of the
+1,523 site NAMES and 39 of the `wiki` page titles were stored as markup-as-text:
+"Silk Roads: the Routes Network of Chang&apos;an-Tianshan Corridor",
+"Qhapaq &#xd1;an, Andean Road System", and double-encoded ones such as
+"Venetian Works of Defence: &lt;em&gt;Stato da Terra&lt;/em&gt; …". The same defect
+sat in src/deepsky-data.json: a constellation brightest star recorded as
+"γ<sup>2</sup> Normae".
+
+Three separate damages followed, all invisible to the code and visible to readers:
+
+  * Display. The page shells escape every string once, which is correct, so `&apos;`
+    became `&amp;apos;` and the <h1> of a World Heritage site printed
+    "Chang&apos;an-Tianshan" to the reader and to the search engine.
+  * Slug. slugify() runs on the stored text, so the address was
+    /heritage/fert-xf6-neusiedlersee-cultural-landscape instead of
+    /heritage/ferto-neusiedlersee-cultural-landscape — the entity text baked into
+    the URL, in 153 sitemap locs.
+  * The summary fetch. warisan.js asks the Wikipedia REST API for the `wiki` title
+    verbatim, and "Chang&apos;an-Tianshan Corridor" is not a page, so those sites
+    could never load their introduction — the detail page fell back to a reload
+    spinner for ever.
+
+scripts/fix-geo-entities.js is the recorded repair: decode repeatedly (the
+double-encoded ones need two passes), then drop surviving tags while keeping their
+text (<sup>/<em> never invent or remove a character), collapse whitespace, and
+re-emit the file in its own one-record-per-line shape so the diff shows only the
+records that changed. It reports what it would do, writes only with --apply, and is
+idempotent — a second run reports 0 changes.
+
+Decoding exposed a second problem: 28 of those rows were sites the file already
+held, spelled properly — "Uluru-Kata Tjuta National Park" and
+"Ulu&lt;U&gt;r&lt;/U&gt;u-Kata Tju&lt;U&gt;t&lt;/U&gt;a National Park" are one site
+kept twice by two ingest passes. They are deduplicated on the SLUG, not the
+spelling, because "Archaeological Ensemble of Merida" and "…of Mérida" are also one
+site at one address; src/warisan.js indexes the corpus into a Map keyed by slug, so
+the second copy was already an unreachable page, and two URLs answering for one
+site is a search penalty as well as reader confusion. 1,523 records became 1,495,
+and the script now fails loudly (COLLISION) if any slug is ever duplicated again.
+
+Every moved address is kept alive rather than silently relocated: all 153 old→new
+pairs are committed as migrations/heritage-slug-301.json and installed as 301s in
+the existing legacyRedirect table (--patch-redirects installs only rows that are
+not already there). Heritage URLs are generated from the data at request time, so
+the sitemap and hub links regenerate themselves — nothing else holds these slugs
+nothing in the page builders or content holds these slugs (only src/server.js, the repair
+script and the two tests), and the Meilisearch corpus dump contains no /heritage
+documents, so no re-index is owed.
+
+Guards in test/hero-escaping.test.js: no *-data.json in src/ may hold HTML entities
+or inline tags as text (the whole corpus is scanned, not just warisan, because
+Wikipedia-copying ingests are how this happened), and every row of the rename table
+must have both a 301 in src/server.js and a live target page.
