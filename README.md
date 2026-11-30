@@ -108,9 +108,9 @@ Skrip deployment boleh memasang pakej sistem, mengubah konfigurasi host dan meng
 
 Ketersediaan route awam, DNS, tunnel dan servis pihak ketiga perlu disahkan berasingan; dokumentasi ini tidak mendakwa deployment sudah selesai.
 
-## GitHub Actions dan laman `www.tukuk.org`
+## GitHub Actions dan laman `github.tukuk.org`
 
-GitHub Actions menjalankan ujian pembinaan Pages dan pemeriksaan kebersihan repositori pada push dan pull request ke `main`, kemudian menerbitkan laman statik selepas ujian lulus. Workflow membina kandungan daripada `public/` sahaja melalui `npm run pages:build`; backend Node.js, konfigurasi server dan data runtime tidak diterbitkan sebagai laman statik. Build menambah `CNAME` untuk `www.tukuk.org` dan menghala permintaan API terpilih ke `https://tukuk.org`.
+GitHub Actions menjalankan ujian pembinaan Pages dan pemeriksaan kebersihan repositori pada push dan pull request ke `main`, kemudian menerbitkan laman statik selepas ujian lulus. Workflow membina kandungan daripada `public/` sahaja melalui `npm run pages:build`; backend Node.js, konfigurasi server dan data runtime tidak diterbitkan sebagai laman statik. Build menambah `CNAME` untuk `github.tukuk.org` dan menghala permintaan API terpilih ke `https://tukuk.org`.
 
 Workflow Pages ini sengaja tidak menjalankan suite backend penuh: pemeriksa skop `npm run lint` kini menghasilkan ralat parser palsu pada HTML/vendor/module, dan `npm test` tidak tamat dalam had 10 minit pada pemeriksaan setempat. Semakan aplikasi penuh perlu diperbaiki dan ditambah berasingan sebelum menjadikan hasil CI ini sebagai pengesahan keseluruhan backend.
 
