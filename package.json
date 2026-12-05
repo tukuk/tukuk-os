@@ -59,8 +59,8 @@
   },
   "devDependencies": {
     "electron": "^42.11.18",
-    "electron-builder": "^24.13.3",
-    "sharp": "^0.35.5"
+    "electron-builder": "^26.18.0",
+    "sharp": "^0.35.6"
   },
   "build": {
     "appId": "org.tukuk.os",
