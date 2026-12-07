@@ -1,0 +1,41 @@
+name: Android Chat APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-chat-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Build Chat debug APK
+        working-directory: apk
+        run: ./gradlew --no-daemon :app:assembleChatDebug
+
+      - name: Upload Chat debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tukuk-os-chat-debug-apk
+          path: apk/app/build/outputs/apk/chat/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
